@@ -79,6 +79,12 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     cleanedSource[key] = value === '' ? undefined : value;
   }
 
+  // Support the common mistake of naming the Vercel env var "groq" instead of "GROQ_API_KEY".
+  // Also support "GROQ" (all-caps without suffix).
+  if (!cleanedSource['GROQ_API_KEY'] && (cleanedSource['groq'] || cleanedSource['GROQ'])) {
+    cleanedSource['GROQ_API_KEY'] = cleanedSource['groq'] ?? cleanedSource['GROQ'];
+  }
+
   const parsed = rawEnvSchema.safeParse(cleanedSource);
   if (!parsed.success) {
     const details = parsed.error.issues
@@ -111,6 +117,17 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
   const clientOrigins = data.CLIENT_ORIGIN.split(',')
     .map((origin) => origin.trim())
     .filter((origin) => origin.length > 0);
+
+  // Auto-include the Vercel deployment URL so CORS works without manual CLIENT_ORIGIN config.
+  // VERCEL_URL is set automatically by Vercel for every deployment (e.g. "saans-tau.vercel.app").
+  // VERCEL_BRANCH_URL and VERCEL_PROJECT_PRODUCTION_URL cover preview and production URLs.
+  for (const urlVar of ['VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL']) {
+    const raw = source[urlVar];
+    if (raw) {
+      const vercelOrigin = raw.startsWith('https://') ? raw : `https://${raw}`;
+      if (!clientOrigins.includes(vercelOrigin)) clientOrigins.push(vercelOrigin);
+    }
+  }
 
   return {
     nodeEnv: data.NODE_ENV,
