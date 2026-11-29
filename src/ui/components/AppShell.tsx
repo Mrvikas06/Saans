@@ -70,10 +70,9 @@ export function AppShell({
             <button
               type="button"
               onClick={() => onChangeLanguage(prefs.language === 'en' ? 'hi' : 'en')}
-              aria-label={dict.header.languageLabel}
               className="min-h-[44px] rounded-lg border border-[var(--saans-border)] bg-[var(--saans-surface-alt)] px-3 py-1.5 text-sm font-semibold hover:opacity-90"
             >
-              {prefs.language === 'en' ? 'हिंदी' : 'English'}
+              {prefs.language === 'en' ? 'Language: हिंदी' : 'भाषा: English'}
             </button>
 
             <button
@@ -135,7 +134,7 @@ export function AppShell({
                   type="button"
                   aria-current={active ? 'page' : undefined}
                   onClick={() => onSelectTab(tab.id)}
-                  className={`min-h-[44px] shrink-0 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+                  className={`min-h-[44px] shrink-0 rounded-xl px-4 py-2 text-sm font-semibold ${
                     active
                       ? 'bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]'
                       : 'text-[var(--saans-text)] hover:bg-[var(--saans-surface-alt)]'
