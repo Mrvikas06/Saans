@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { getKbChunkById } from '../../data/kb';
 import type {
   AqiSnapshot,
   ChatResponse,
@@ -8,7 +9,8 @@ import type {
 } from '../../domain/schemas';
 import { useSpeech } from '../hooks/useSpeech';
 import type { TranslationDict } from '../i18n/types';
-import { MicIcon, SpeakerIcon } from './Icons';
+import { BookOpen, Microphone, PaperPlaneTilt, SpeakerHigh, Stop } from './Icons';
+import { SheetModal } from './Primitives';
 
 interface ChatTurn {
   id: string;
@@ -26,14 +28,25 @@ interface ChatViewProps {
   profile: HouseholdProfile;
   aqi: AqiSnapshot;
   isOffline: boolean;
+  initialPrompt?: string;
+  onConsumedInitialPrompt?: () => void;
 }
 
-export function ChatView({ dict, language, profile, aqi, isOffline }: ChatViewProps) {
+export function ChatView({
+  dict,
+  language,
+  profile,
+  aqi,
+  isOffline,
+  initialPrompt,
+  onConsumedInitialPrompt,
+}: ChatViewProps) {
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [speakingTurnId, setSpeakingTurnId] = useState<string | null>(null);
+  const [activeCitation, setActiveCitation] = useState<CitationRef | null>(null);
 
   const {
     isListening,
@@ -129,34 +142,31 @@ export function ChatView({ dict, language, profile, aqi, isOffline }: ChatViewPr
                 );
               }
             } catch {
-              // Ignore partial frame.
+              // Ignore malformed partial SSE frame.
             }
           }
         }
       }
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : language === 'hi' ? 'कनेक्शन त्रुटि' : 'Connection error';
-      setErrorMsg(msg);
+      setErrorMsg(err instanceof Error ? err.message : 'Connection error');
       setTurns((prev) => prev.filter((t) => t.id !== assistantTurnId));
     } finally {
       setIsStreaming(false);
     }
   }
 
+  useEffect(() => {
+    if (initialPrompt && !isStreaming) {
+      const q = initialPrompt;
+      onConsumedInitialPrompt?.();
+      void submitQuestion(q);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialPrompt]);
+
   function handleFormSubmit(e: FormEvent) {
     e.preventDefault();
     void submitQuestion(input);
-  }
-
-  function handleMicClick() {
-    if (isListening) {
-      stopListening();
-      return;
-    }
-    startListening(language, (transcript) => {
-      setInput(transcript);
-    });
   }
 
   function handleSpeakTurn(turn: ChatTurn) {
@@ -169,30 +179,32 @@ export function ChatView({ dict, language, profile, aqi, isOffline }: ChatViewPr
     speak(turn.text, language);
   }
 
+  const quotedChunk = activeCitation ? getKbChunkById(activeCitation.chunkId) : undefined;
+
   return (
-    <div className="space-y-5">
+    <div className="mx-auto max-w-[720px] space-y-5">
       <header>
-        <h1 className="text-2xl font-bold">{dict.chat.heading}</h1>
-        <p className="mt-1 text-sm text-[var(--saans-text-muted)]">{dict.chat.subheading}</p>
+        <h1 className="text-3xl font-bold">{dict.chat.heading}</h1>
+        <p className="mt-1 text-base text-[var(--saans-text-secondary)]">{dict.chat.subheading}</p>
       </header>
 
       {isOffline && (
         <p
           role="status"
-          className="rounded-xl border border-amber-500/60 bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/60 dark:text-amber-100"
+          className="rounded-[16px] bg-[#FBEFC2] p-3.5 text-sm font-medium text-[#6B4A00]"
         >
           {dict.offline.offlineBanner}
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Quick air quality questions">
+      <div className="flex flex-wrap gap-2" role="group" aria-label={dict.chat.heading}>
         {dict.chat.quickPrompts.map((prompt) => (
           <button
             key={prompt}
             type="button"
             disabled={isStreaming}
             onClick={() => void submitQuestion(prompt)}
-            className="min-h-[44px] rounded-xl border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3 py-2 text-left text-xs font-medium hover:bg-[var(--saans-surface-alt)] sm:text-sm"
+            className="min-h-[44px] rounded-full bg-[var(--saans-surface)] px-4 py-2 text-left text-sm font-medium shadow-sm hover:bg-[var(--saans-teal-50)]"
           >
             {prompt}
           </button>
@@ -201,11 +213,11 @@ export function ChatView({ dict, language, profile, aqi, isOffline }: ChatViewPr
 
       <div
         aria-live="polite"
-        aria-relevant="additions text"
-        className="space-y-3 rounded-2xl border border-[var(--saans-border)] bg-[var(--saans-surface)] p-4 min-h-[240px]"
+        aria-relevant="additions"
+        className="saans-card min-h-[260px] space-y-4 p-5"
       >
         {turns.length === 0 ? (
-          <p className="py-10 text-center text-sm text-[var(--saans-text-muted)]">
+          <p className="py-12 text-center text-sm text-[var(--saans-text-muted)]">
             {dict.chat.placeholder}
           </p>
         ) : (
@@ -215,39 +227,44 @@ export function ChatView({ dict, language, profile, aqi, isOffline }: ChatViewPr
             return (
               <article
                 key={turn.id}
-                className={`rounded-xl p-3.5 text-sm sm:text-base ${
+                className={`rounded-[16px] p-4 ${
                   isUser
-                    ? 'ml-6 bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]'
+                    ? 'ml-8 bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]'
                     : isEmergency
-                      ? 'mr-2 border border-rose-500 bg-rose-50 text-rose-950 dark:bg-rose-950 dark:text-rose-100'
-                      : 'mr-2 border border-[var(--saans-border)] bg-[var(--saans-surface-alt)]'
+                      ? 'mr-2 bg-[#F9C9C0] text-[#8A1F13]'
+                      : 'mr-2 bg-[var(--saans-surface-alt)]'
                 }`}
               >
                 {!isUser &&
                   (turn.uncertain ||
                     (turn.guardrailTriggered && turn.guardrailTriggered !== 'none')) && (
-                    <p className="mb-1.5 text-xs font-bold uppercase tracking-wide opacity-80">
+                    <p className="mb-2 inline-block rounded-full bg-[var(--saans-saffron)] px-3 py-0.5 text-xs font-semibold text-[var(--saans-saffron-fg)]">
                       {turn.uncertain ? dict.chat.uncertainBadge : dict.chat.guardrailBadge}
                     </p>
                   )}
 
-                <p className="whitespace-pre-wrap leading-relaxed">
+                <p className="whitespace-pre-wrap text-base leading-relaxed sm:text-lg">
                   {turn.text || (isStreaming ? dict.chat.thinking : '')}
                 </p>
 
                 {!isUser && turn.text && (
-                  <div className="mt-3 space-y-2 border-t border-[var(--saans-border)]/70 pt-2">
+                  <div className="mt-3 space-y-2 border-t border-[var(--saans-border)] pt-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={() => handleSpeakTurn(turn)}
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--saans-border)] bg-[var(--saans-surface)] px-2.5 py-1 text-xs font-semibold hover:opacity-90"
+                        className="saans-control inline-flex min-h-[40px] items-center gap-1.5 bg-[var(--saans-surface)] px-3 text-xs font-semibold shadow-sm"
                       >
-                        <SpeakerIcon className="h-4 w-4" />
+                        {isSpeaking && speakingTurnId === turn.id ? (
+                          <Stop size={16} aria-hidden="true" />
+                        ) : (
+                          <SpeakerHigh size={16} aria-hidden="true" />
+                        )}
                         {isSpeaking && speakingTurnId === turn.id
                           ? dict.chat.stopSpeak
                           : dict.chat.speakAnswer}
                       </button>
+
                       {turn.disclaimer && (
                         <span className="text-xs text-[var(--saans-text-muted)]">
                           {turn.disclaimer}
@@ -256,24 +273,21 @@ export function ChatView({ dict, language, profile, aqi, isOffline }: ChatViewPr
                     </div>
 
                     {turn.citations && turn.citations.length > 0 && (
-                      <div className="text-xs">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
                         <span className="font-semibold text-[var(--saans-text-muted)]">
-                          {dict.chat.sourcesPrefix}:{' '}
+                          {dict.chat.sourcesPrefix}:
                         </span>
-                        <ul className="mt-1 flex flex-wrap gap-1.5">
-                          {turn.citations.map((cite) => (
-                            <li key={cite.chunkId}>
-                              <a
-                                href={cite.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-block rounded border border-[var(--saans-border)] bg-[var(--saans-surface)] px-2 py-0.5 underline hover:opacity-85"
-                              >
-                                {cite.sourceName}
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
+                        {turn.citations.map((cite) => (
+                          <button
+                            key={cite.chunkId}
+                            type="button"
+                            onClick={() => setActiveCitation(cite)}
+                            className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-[var(--saans-teal-50)] px-3 py-1 font-semibold text-[var(--saans-accent)] underline"
+                          >
+                            <BookOpen size={14} aria-hidden="true" />
+                            {cite.sourceName}
+                          </button>
+                        ))}
                       </div>
                     )}
                   </div>
@@ -293,13 +307,16 @@ export function ChatView({ dict, language, profile, aqi, isOffline }: ChatViewPr
       {errorMsg && (
         <p
           role="alert"
-          className="rounded-lg border border-red-400 bg-red-50 p-2.5 text-sm text-red-900 dark:bg-red-950 dark:text-red-100"
+          className="rounded-[14px] bg-[#F9C9C0] p-3 text-sm font-semibold text-[#8A1F13]"
         >
           {errorMsg}
         </p>
       )}
 
-      <form onSubmit={handleFormSubmit} className="flex flex-wrap gap-2">
+      <form
+        onSubmit={handleFormSubmit}
+        className="saans-card flex flex-wrap items-center gap-2 p-3"
+      >
         <label htmlFor="chat-input" className="sr-only">
           {dict.chat.placeholder}
         </label>
@@ -310,34 +327,69 @@ export function ChatView({ dict, language, profile, aqi, isOffline }: ChatViewPr
           onChange={(e) => setInput(e.target.value)}
           placeholder={dict.chat.placeholder}
           maxLength={600}
-          className="min-h-[48px] min-w-[200px] flex-1 rounded-xl border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3.5 py-2 text-base"
+          className="min-h-[48px] min-w-[200px] flex-1 bg-transparent px-3 text-base"
         />
 
         <button
           type="button"
-          onClick={handleMicClick}
+          onClick={() => {
+            if (isListening) stopListening();
+            else startListening(language, (t) => setInput(t));
+          }}
           aria-pressed={isListening}
           aria-label={isListening ? dict.chat.voiceStop : dict.chat.voiceStart}
-          className={`inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border px-3 text-sm font-semibold ${
-            isListening
-              ? 'border-rose-600 bg-rose-600 text-white'
-              : 'border-[var(--saans-border)] bg-[var(--saans-surface-alt)]'
+          className={`saans-control inline-flex min-h-[48px] min-w-[48px] items-center justify-center px-3 text-sm font-semibold ${
+            isListening ? 'bg-[#D9482F] text-white' : 'bg-[var(--saans-surface-alt)]'
           }`}
         >
-          <MicIcon className="h-5 w-5" />
-          <span className="ml-1.5 hidden sm:inline">
-            {isListening ? dict.chat.voiceStop : dict.chat.voiceStart}
-          </span>
+          <Microphone size={20} weight="regular" aria-hidden="true" />
         </button>
 
         <button
           type="submit"
           disabled={isStreaming || !input.trim()}
-          className="min-h-[48px] rounded-xl bg-[var(--saans-accent)] px-5 py-2 text-base font-semibold text-[var(--saans-accent-fg)] hover:bg-[var(--saans-accent-hover)] disabled:opacity-50"
+          className="saans-control inline-flex min-h-[48px] items-center gap-1.5 bg-[var(--saans-accent)] px-5 text-base font-semibold text-[var(--saans-accent-fg)] hover:bg-[var(--saans-accent-hover)] disabled:opacity-50"
         >
+          <PaperPlaneTilt size={18} weight="regular" aria-hidden="true" />
           {dict.chat.send}
         </button>
       </form>
+
+      <p className="text-center text-xs text-[var(--saans-text-muted)]">{dict.chat.safetyFooter}</p>
+
+      {/* Cited source sheet */}
+      <SheetModal
+        open={activeCitation !== null}
+        title={activeCitation?.sourceName ?? dict.sources.heading}
+        onClose={() => setActiveCitation(null)}
+        closeLabel={dict.header.close}
+      >
+        {activeCitation && (
+          <div className="space-y-3 text-sm">
+            <p className="font-semibold text-[var(--saans-text-secondary)]">
+              {activeCitation.section}
+            </p>
+            {quotedChunk && (
+              <blockquote className="saans-card-nested p-4 text-sm leading-relaxed">
+                {quotedChunk.content}
+              </blockquote>
+            )}
+            {quotedChunk && (
+              <p className="text-xs text-[var(--saans-text-muted)]">
+                {dict.sources.publishedLabel}: {quotedChunk.publishedYear}
+              </p>
+            )}
+            <a
+              href={activeCitation.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="saans-control inline-flex min-h-[44px] items-center bg-[var(--saans-accent)] px-4 text-sm font-semibold text-[var(--saans-accent-fg)]"
+            >
+              {dict.sources.openSource}
+            </a>
+          </div>
+        )}
+      </SheetModal>
     </div>
   );
 }

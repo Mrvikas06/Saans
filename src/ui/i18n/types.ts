@@ -5,12 +5,17 @@ export interface TranslationDict {
   nav: {
     today: string;
     indoor: string;
+    ask: string;
+    diary: string;
+    me: string;
     family: string;
-    chat: string;
-    community: string;
+    sources: string;
+    expandRail: string;
+    collapseRail: string;
   };
   header: {
     languageLabel: string;
+    themeSystem: string;
     themeDark: string;
     themeLight: string;
     textSizeLabel: string;
@@ -20,6 +25,7 @@ export interface TranslationDict {
     deleteConfirmBody: string;
     deleteConfirmYes: string;
     cancel: string;
+    close: string;
   };
   offline: {
     offlineBanner: string;
@@ -28,16 +34,51 @@ export interface TranslationDict {
     retry: string;
     lastUpdatedPrefix: string;
   };
+  landing: {
+    startCta: string;
+    heroHeadline: string;
+    heroSubcopy: string;
+    sampleCityBadge: string;
+    proofLine: string;
+    howItWorksTitle: string;
+    bento1Title: string;
+    bento1Body: string;
+    bento2Title: string;
+    bento2Body: string;
+    bento3Title: string;
+    bento3Body: string;
+    showcaseTitle: string;
+    showcaseSub: string;
+    showcaseToggleCommute: string;
+    showcaseToggleCooking: string;
+    familyPreviewTitle: string;
+    familyPreviewBody: string;
+    indoorPreviewTitle: string;
+    indoorPreviewBody: string;
+    communityPreviewTitle: string;
+    communityPreviewBody: string;
+    privacyTitle: string;
+    privacyPoints: string[];
+    sourcesLinkLabel: string;
+    disclaimerLine: string;
+  };
   onboarding: {
     heading: string;
     subheading: string;
+    stepOf: string;
     stepLocation: string;
+    stepHousehold: string;
+    stepRoutine: string;
+    stepEquipment: string;
+    next: string;
+    back: string;
+    skipOptional: string;
+    previewTitle: string;
     useGps: string;
     gpsLoading: string;
     gpsError: string;
     searchCity: string;
     selectedLocation: string;
-    stepHousehold: string;
     adults: string;
     children: string;
     elderly: string;
@@ -84,12 +125,17 @@ export interface TranslationDict {
     exposureLabel: string;
     emissionsLabel: string;
     costTimeLabel: string;
+    estimateTag: string;
     estimatedNote: string;
     whyAdvice: string;
     sourcesLabel: string;
     assumptionsLabel: string;
     markDone: string;
     markedDone: string;
+    notForMe: string;
+    restoreSkipped: string;
+    familyCheckHeading: string;
+    quickAskPlaceholder: string;
     readAloud: string;
     stopAudio: string;
     refreshPlan: string;
@@ -117,9 +163,11 @@ export interface TranslationDict {
   family: {
     heading: string;
     stricterNote: string;
+    doctorBanner: string;
     groupTipsHeading: string;
     doctorHeading: string;
     disclaimerHeading: string;
+    toggleLabel: string;
   };
   chat: {
     heading: string;
@@ -135,12 +183,14 @@ export interface TranslationDict {
     sourcesPrefix: string;
     uncertainBadge: string;
     guardrailBadge: string;
+    safetyFooter: string;
     quickPrompts: string[];
   };
   community: {
     heading: string;
     subheading: string;
     weeklyTotalsHeading: string;
+    streakLabel: string;
     totalPmAvoided: string;
     totalCo2Avoided: string;
     totalCostDelta: string;
@@ -153,5 +203,21 @@ export interface TranslationDict {
     copySummary: string;
     copied: string;
     clearDiary: string;
+  };
+  sources: {
+    heading: string;
+    subheading: string;
+    publishedLabel: string;
+    openSource: string;
+  };
+  me: {
+    heading: string;
+    subheading: string;
+    appearanceHeading: string;
+    themeLabel: string;
+    voiceHeading: string;
+    voiceNote: string;
+    privacyHeading: string;
+    privacySummary: string;
   };
 }

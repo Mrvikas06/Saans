@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { LazyMotion, MotionConfig } from 'motion/react';
 import type {
   AqiSnapshot,
   DailyPlan,
@@ -7,9 +8,8 @@ import type {
   PlanAction,
   SmogDiaryEntry,
 } from '../domain/schemas';
-import { AppShell, type AppTab } from './components/AppShell';
-import { OnboardingWizard } from './components/OnboardingWizard';
-import { TodayView } from './components/TodayView';
+import { AppShell, type AppRouteTab } from './components/AppShell';
+import { TodaySkeleton } from './components/Primitives';
 import { useSpeech } from './hooks/useSpeech';
 import { getTranslationDict } from './i18n/useTranslation';
 import {
@@ -26,6 +26,17 @@ import {
   type UiPrefs,
 } from './storage/offlineCache';
 
+const loadMotionFeatures = () => import('motion/react').then((m) => m.domAnimation);
+
+const LandingView = lazy(() =>
+  import('./components/LandingView').then((m) => ({ default: m.LandingView }))
+);
+const OnboardingWizard = lazy(() =>
+  import('./components/OnboardingWizard').then((m) => ({ default: m.OnboardingWizard }))
+);
+const TodayView = lazy(() =>
+  import('./components/TodayView').then((m) => ({ default: m.TodayView }))
+);
 const IndoorCoachView = lazy(() =>
   import('./components/IndoorCoachView').then((m) => ({ default: m.IndoorCoachView }))
 );
@@ -36,16 +47,47 @@ const ChatView = lazy(() => import('./components/ChatView').then((m) => ({ defau
 const CommunityView = lazy(() =>
   import('./components/CommunityView').then((m) => ({ default: m.CommunityView }))
 );
+const SourcesView = lazy(() =>
+  import('./components/SourcesView').then((m) => ({ default: m.SourcesView }))
+);
+const MeView = lazy(() => import('./components/MeView').then((m) => ({ default: m.MeView })));
 
 interface PlanBundleResponse {
   aqi: AqiSnapshot;
   plan: DailyPlan;
 }
 
+type RouteKind = { view: 'landing' } | { view: 'start' } | { view: 'app'; tab: AppRouteTab };
+
+function resolveInitialRoute(hasProfile: boolean): RouteKind {
+  if (typeof window === 'undefined') {
+    return hasProfile ? { view: 'app', tab: 'today' } : { view: 'landing' };
+  }
+  const path = window.location.pathname.toLowerCase();
+  if (path === '/start') return { view: 'start' };
+  if (path === '/sources') return { view: 'app', tab: 'sources' };
+  if (path === '/me') return { view: 'app', tab: 'me' };
+  if (!hasProfile) return { view: 'landing' };
+  if (path === '/indoor') return { view: 'app', tab: 'indoor' };
+  if (path === '/ask') return { view: 'app', tab: 'ask' };
+  if (path === '/diary') return { view: 'app', tab: 'diary' };
+  if (path === '/family') return { view: 'app', tab: 'family' };
+  return { view: 'app', tab: 'today' };
+}
+
+function routeToPath(route: RouteKind): string {
+  if (route.view === 'landing') return '/';
+  if (route.view === 'start') return '/start';
+  if (route.tab === 'today') return '/today';
+  return `/${route.tab}`;
+}
+
 export function App() {
   const [prefs, setPrefs] = useState<UiPrefs>(() => loadUiPrefs());
   const [profile, setProfile] = useState<HouseholdProfile | null>(() => loadProfile());
-  const [editingProfile, setEditingProfile] = useState(false);
+  const [route, setRoute] = useState<RouteKind>(() => resolveInitialRoute(loadProfile() !== null));
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [pendingChatPrompt, setPendingChatPrompt] = useState<string>('');
 
   const initialCache = useMemo(() => loadCachedPlanBundle(), []);
   const [aqi, setAqi] = useState<AqiSnapshot | null>(initialCache?.aqi ?? null);
@@ -53,15 +95,46 @@ export function App() {
   const [savedAtIso, setSavedAtIso] = useState<string>(initialCache?.savedAtIso ?? '');
 
   const [diaryEntries, setDiaryEntries] = useState<SmogDiaryEntry[]>(() => loadDiaryEntries());
-  const [activeTab, setActiveTab] = useState<AppTab>('today');
   const [isLoading, setIsLoading] = useState(false);
   const [isOffline, setIsOffline] = useState(
     typeof navigator !== 'undefined' ? !navigator.onLine : false
   );
   const [fetchError, setFetchError] = useState('');
+  const [systemPrefersDark, setSystemPrefersDark] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+      : false
+  );
 
   const { isSpeaking, speak, stopSpeaking } = useSpeech();
   const dict = useMemo(() => getTranslationDict(prefs.language), [prefs.language]);
+  const isDarkActive = prefs.theme === 'dark' || (prefs.theme === 'system' && systemPrefersDark);
+
+  const navigate = useCallback((nextRoute: RouteKind) => {
+    setRoute(nextRoute);
+    if (typeof window !== 'undefined') {
+      const targetPath = routeToPath(nextRoute);
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({}, '', targetPath);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setRoute(resolveInitialRoute(loadProfile() !== null));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -95,9 +168,7 @@ export function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ profile: targetProfile }),
       });
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as PlanBundleResponse;
       const nowIso = new Date().toISOString();
       setAqi(data.aqi);
@@ -125,17 +196,16 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (profile && !editingProfile) {
+    if (profile && route.view === 'app') {
       void fetchLatestPlan(profile);
     }
-  }, [profile, editingProfile, fetchLatestPlan]);
+  }, [profile, route.view, fetchLatestPlan]);
 
   function handleOnboardingComplete(newProfile: HouseholdProfile) {
     const synced: HouseholdProfile = { ...newProfile, language: prefs.language };
     saveProfile(synced);
     setProfile(synced);
-    setEditingProfile(false);
-    setActiveTab('today');
+    navigate({ view: 'app', tab: 'today' });
     void fetchLatestPlan(synced);
   }
 
@@ -151,7 +221,7 @@ export function App() {
   function handleToggleTheme() {
     setPrefs((prev) => ({
       ...prev,
-      theme: prev.theme === 'dark' ? 'light' : 'dark',
+      theme: isDarkActive ? 'light' : 'dark',
     }));
   }
 
@@ -168,8 +238,7 @@ export function App() {
       pmEmittedAvoidedMg: action.impact.pmEmittedAvoidedMg,
       costDeltaInr: action.impact.costDeltaInr,
     };
-    const next = appendDiaryEntry(entry);
-    setDiaryEntries(next);
+    setDiaryEntries(appendDiaryEntry(entry));
   }
 
   const todayPrefix = new Date().toISOString().slice(0, 10);
@@ -198,108 +267,166 @@ export function App() {
     stopSpeaking();
     deleteAllLocalData();
     setProfile(null);
-    setEditingProfile(false);
     setAqi(null);
     setPlan(null);
     setDiaryEntries([]);
-    setActiveTab('today');
+    navigate({ view: 'landing' });
   }
 
-  const showOnboarding = !profile || editingProfile;
+  const renderMainContent = () => {
+    if (route.view === 'start') {
+      return (
+        <Suspense fallback={<TodaySkeleton />}>
+          <OnboardingWizard
+            dict={dict}
+            language={prefs.language}
+            initialProfile={profile}
+            isSubmitting={isLoading}
+            onComplete={handleOnboardingComplete}
+          />
+        </Suspense>
+      );
+    }
 
-  return (
-    <AppShell
-      dict={dict}
-      prefs={prefs}
-      hasProfile={!showOnboarding}
-      activeTab={activeTab}
-      onSelectTab={setActiveTab}
-      onChangeLanguage={handleLanguageChange}
-      onToggleTheme={handleToggleTheme}
-      onChangeTextScale={(textScale) => setPrefs((prev) => ({ ...prev, textScale }))}
-      onEditProfile={() => setEditingProfile(true)}
-      onConfirmDeleteAll={handleDeleteAllData}
-    >
-      {showOnboarding ? (
-        <OnboardingWizard
-          dict={dict}
-          language={prefs.language}
-          initialProfile={profile}
-          isSubmitting={isLoading}
-          onComplete={handleOnboardingComplete}
-        />
-      ) : !aqi || !plan ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="rounded-2xl border border-[var(--saans-border)] bg-[var(--saans-surface)] p-6 text-center"
-        >
-          <p className="text-base font-medium">{fetchError || dict.onboarding.submitting}</p>
-          {fetchError && profile && (
+    const activeTab: AppRouteTab = route.view === 'app' ? route.tab : 'today';
+
+    if (activeTab === 'sources') {
+      return (
+        <Suspense fallback={<TodaySkeleton />}>
+          <SourcesView dict={dict} />
+        </Suspense>
+      );
+    }
+
+    if (activeTab === 'me') {
+      return (
+        <Suspense fallback={<TodaySkeleton />}>
+          <MeView
+            dict={dict}
+            prefs={prefs}
+            hasProfile={profile !== null}
+            onChangeLanguage={handleLanguageChange}
+            onChangeTheme={(theme) => setPrefs((prev) => ({ ...prev, theme }))}
+            onChangeTextScale={(textScale) => setPrefs((prev) => ({ ...prev, textScale }))}
+            onEditProfile={() => navigate({ view: 'start' })}
+            onRequestDeleteAll={() => setShowDeleteModal(true)}
+            onOpenSources={() => navigate({ view: 'app', tab: 'sources' })}
+          />
+        </Suspense>
+      );
+    }
+
+    if (!aqi || !plan || !profile) {
+      return fetchError ? (
+        <div role="status" className="saans-card p-6 text-center">
+          <p className="text-base font-medium">{fetchError}</p>
+          {profile && (
             <button
               type="button"
               onClick={() => void fetchLatestPlan(profile)}
-              className="mt-4 min-h-[44px] rounded-xl bg-[var(--saans-accent)] px-4 py-2 text-sm font-semibold text-[var(--saans-accent-fg)]"
+              className="saans-control mt-4 min-h-[44px] bg-[var(--saans-accent)] px-4 text-sm font-semibold text-[var(--saans-accent-fg)]"
             >
               {dict.offline.retry}
             </button>
           )}
         </div>
       ) : (
-        <Suspense
-          fallback={
-            <div role="status" className="p-6 text-center text-sm text-[var(--saans-text-muted)]">
-              Loading...
-            </div>
-          }
-        >
-          {activeTab === 'today' && (
-            <TodayView
+        <TodaySkeleton />
+      );
+    }
+
+    return (
+      <Suspense fallback={<TodaySkeleton />}>
+        {activeTab === 'today' && (
+          <TodayView
+            dict={dict}
+            language={prefs.language}
+            profile={profile}
+            aqi={aqi}
+            plan={plan}
+            savedAtIso={savedAtIso}
+            isOffline={isOffline}
+            isRefreshing={isLoading}
+            loggedActionIdsToday={loggedActionIdsToday}
+            isSpeaking={isSpeaking}
+            onRefresh={() => void fetchLatestPlan(profile)}
+            onLogAction={handleLogAction}
+            onToggleSpeakPlan={handleToggleSpeakPlan}
+            onNavigateTab={(tab) => navigate({ view: 'app', tab })}
+            onQuickAsk={(q) => {
+              setPendingChatPrompt(q);
+              navigate({ view: 'app', tab: 'ask' });
+            }}
+          />
+        )}
+        {activeTab === 'indoor' && (
+          <IndoorCoachView dict={dict} language={prefs.language} aqi={aqi} plan={plan} />
+        )}
+        {activeTab === 'family' && <FamilySafetyView dict={dict} plan={plan} />}
+        {activeTab === 'ask' && (
+          <ChatView
+            dict={dict}
+            language={prefs.language}
+            profile={profile}
+            aqi={aqi}
+            isOffline={isOffline}
+            initialPrompt={pendingChatPrompt}
+            onConsumedInitialPrompt={() => setPendingChatPrompt('')}
+          />
+        )}
+        {activeTab === 'diary' && (
+          <CommunityView
+            dict={dict}
+            language={prefs.language}
+            aqi={aqi}
+            plan={plan}
+            diaryEntries={diaryEntries}
+            onClearDiary={() => {
+              clearDiaryEntries();
+              setDiaryEntries([]);
+            }}
+          />
+        )}
+      </Suspense>
+    );
+  };
+
+  return (
+    <LazyMotion features={loadMotionFeatures}>
+      <MotionConfig reducedMotion="user">
+        {route.view === 'landing' && !profile ? (
+          <Suspense fallback={<TodaySkeleton />}>
+            <LandingView
               dict={dict}
               language={prefs.language}
-              aqi={aqi}
-              plan={plan}
-              savedAtIso={savedAtIso}
-              isOffline={isOffline}
-              isRefreshing={isLoading}
-              loggedActionIdsToday={loggedActionIdsToday}
-              isSpeaking={isSpeaking}
-              onRefresh={() => {
-                if (profile) void fetchLatestPlan(profile);
-              }}
-              onLogAction={handleLogAction}
-              onToggleSpeakPlan={handleToggleSpeakPlan}
-              onNavigateTab={(tab) => setActiveTab(tab)}
+              isDark={isDarkActive}
+              onChangeLanguage={handleLanguageChange}
+              onToggleTheme={handleToggleTheme}
+              onStartOnboarding={() => navigate({ view: 'start' })}
+              onOpenSources={() => navigate({ view: 'app', tab: 'sources' })}
             />
-          )}
-          {activeTab === 'indoor' && (
-            <IndoorCoachView dict={dict} language={prefs.language} aqi={aqi} plan={plan} />
-          )}
-          {activeTab === 'family' && <FamilySafetyView dict={dict} plan={plan} />}
-          {activeTab === 'chat' && profile && (
-            <ChatView
-              dict={dict}
-              language={prefs.language}
-              profile={profile}
-              aqi={aqi}
-              isOffline={isOffline}
-            />
-          )}
-          {activeTab === 'community' && (
-            <CommunityView
-              dict={dict}
-              language={prefs.language}
-              aqi={aqi}
-              plan={plan}
-              diaryEntries={diaryEntries}
-              onClearDiary={() => {
-                clearDiaryEntries();
-                setDiaryEntries([]);
-              }}
-            />
-          )}
-        </Suspense>
-      )}
-    </AppShell>
+          </Suspense>
+        ) : (
+          <AppShell
+            dict={dict}
+            prefs={prefs}
+            isDarkActive={isDarkActive}
+            hasProfile={profile !== null}
+            activeTab={route.view === 'app' ? route.tab : 'today'}
+            aqi={aqi}
+            onSelectTab={(tab) => navigate({ view: 'app', tab })}
+            onChangeLanguage={handleLanguageChange}
+            onToggleTheme={handleToggleTheme}
+            onChangeTextScale={(textScale) => setPrefs((prev) => ({ ...prev, textScale }))}
+            onEditProfile={() => navigate({ view: 'start' })}
+            showDeleteModal={showDeleteModal}
+            onCloseDeleteModal={() => setShowDeleteModal(false)}
+            onConfirmDeleteAll={handleDeleteAllData}
+          >
+            {renderMainContent()}
+          </AppShell>
+        )}
+      </MotionConfig>
+    </LazyMotion>
   );
 }

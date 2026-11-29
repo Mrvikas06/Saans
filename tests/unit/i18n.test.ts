@@ -23,7 +23,7 @@ describe('i18n English and Hindi parity', () => {
     const hiKeys = collectLeafKeys(HI_DICT);
     expect(hiKeys).toEqual(enKeys);
 
-    expect(getTranslationDict('en').today.slotDo).toBe('DO');
+    expect(getTranslationDict('en').today.slotDo).toBe('Do');
     expect(getTranslationDict('hi').today.slotDo).toBe('करें');
     expect(HI_DICT.chat.quickPrompts).toHaveLength(EN_DICT.chat.quickPrompts.length);
   });
