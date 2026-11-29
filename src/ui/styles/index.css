@@ -1,5 +1,16 @@
 @import 'tailwindcss';
 
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *) {
+      @slot;
+    }
+  }
+}
+
 :root {
   color-scheme: light dark;
   --saans-bg: #f6f8f7;
@@ -22,9 +33,9 @@
     --saans-border: #2f4540;
     --saans-text: #eef4f2;
     --saans-text-muted: #b3c4bf;
-    --saans-accent: #2d8a8f;
-    --saans-accent-hover: #3ea3a8;
-    --saans-accent-fg: #071314;
+    --saans-accent: #43b3b9;
+    --saans-accent-hover: #62c7cc;
+    --saans-accent-fg: #061314;
     --saans-focus: #7cb8ff;
   }
 }
@@ -36,9 +47,9 @@
   --saans-border: #2f4540;
   --saans-text: #eef4f2;
   --saans-text-muted: #b3c4bf;
-  --saans-accent: #2d8a8f;
-  --saans-accent-hover: #3ea3a8;
-  --saans-accent-fg: #071314;
+  --saans-accent: #43b3b9;
+  --saans-accent-hover: #62c7cc;
+  --saans-accent-fg: #061314;
   --saans-focus: #7cb8ff;
 }
 
