@@ -181,7 +181,11 @@ export function CommunityView({
             {dict.community.shareDescription}
           </p>
 
-          <pre className="saans-card-nested mt-3 overflow-x-auto whitespace-pre-wrap p-3.5 text-xs sm:text-sm">
+          <pre
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+            tabIndex={0}
+            className="saans-card-nested mt-3 overflow-x-auto whitespace-pre-wrap p-3.5 text-xs sm:text-sm"
+          >
             {shareableText}
           </pre>
 

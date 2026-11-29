@@ -90,7 +90,13 @@ export function IndoorCoachView({ dict, language, aqi, plan }: IndoorCoachViewPr
 
             {/* Labelled horizontal 24h bar (not color alone) */}
             {hourlySample.length > 0 && (
-              <div className="mt-4 overflow-x-auto pb-2">
+              <div
+                role="region"
+                aria-label={dict.indoor.ventilationHeading}
+                // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+                tabIndex={0}
+                className="mt-4 overflow-x-auto pb-2"
+              >
                 <div className="flex min-w-[540px] gap-1.5">
                   {hourlySample.map((pt) => {
                     const cat = getAqiCategoryFromValue(pt.aqi);

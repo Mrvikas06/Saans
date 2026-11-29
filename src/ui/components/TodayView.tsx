@@ -404,8 +404,8 @@ export function TodayView({
               return (
                 <m.li
                   key={action.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial={{ y: 8 }}
+                  animate={{ y: 0 }}
                   transition={{
                     duration: 0.25,
                     delay: index * 0.08,
@@ -535,7 +535,13 @@ export function TodayView({
         </div>
 
         {aqi.hourly.length > 0 && (
-          <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+          <div
+            role="region"
+            aria-label={dict.indoor.ventilationHeading}
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+            tabIndex={0}
+            className="mt-4 flex gap-2 overflow-x-auto pb-1"
+          >
             {aqi.hourly.slice(0, 12).map((pt) => {
               const cat = getAqiCategoryFromValue(pt.aqi);
               const hourStr = new Date(pt.timeIso).toLocaleTimeString(

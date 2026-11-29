@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { m } from 'motion/react';
 import { getAqiBandMeta } from '../../domain/aqi';
 import { computeActionImpact } from '../../domain/impactEngine';
 import type { AqiSnapshot, HouseholdProfile, Language } from '../../domain/schemas';
@@ -177,10 +176,7 @@ export function LandingView({
             </div>
           </div>
 
-          <m.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          <div
             className="saans-card saans-haze-wash p-6 lg:col-span-5"
             data-aqi-band={SAMPLE_DEMO_SNAPSHOT.category}
           >
@@ -211,7 +207,7 @@ export function LandingView({
                 <HazeSkylineVector className="h-16 w-full" />
               </div>
             </div>
-          </m.div>
+          </div>
         </section>
 
         {/* Honest proof strip */}
