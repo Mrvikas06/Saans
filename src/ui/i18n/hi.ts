@@ -21,6 +21,7 @@ export const HI_DICT: TranslationDict = {
     languageLabel: 'भाषा बदलें',
     themeSystem: 'सिस्टम',
     themeDark: 'डार्क मोड',
+    themeBlack: 'डार्क ब्लैक',
     themeLight: 'लाइट मोड',
     textSizeLabel: 'अक्षर का आकार',
     editProfile: 'विवरण बदलें',

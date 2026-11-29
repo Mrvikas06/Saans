@@ -108,7 +108,10 @@ export function App() {
 
   const { isSpeaking, speak, stopSpeaking } = useSpeech();
   const dict = useMemo(() => getTranslationDict(prefs.language), [prefs.language]);
-  const isDarkActive = prefs.theme === 'dark' || (prefs.theme === 'system' && systemPrefersDark);
+  const isDarkActive =
+    prefs.theme === 'dark' ||
+    prefs.theme === 'black' ||
+    (prefs.theme === 'system' && systemPrefersDark);
 
   const navigate = useCallback((nextRoute: RouteKind) => {
     setRoute(nextRoute);
@@ -416,6 +419,7 @@ export function App() {
             aqi={aqi}
             onSelectTab={(tab) => navigate({ view: 'app', tab })}
             onChangeLanguage={handleLanguageChange}
+            onChangeTheme={(theme) => setPrefs((prev) => ({ ...prev, theme }))}
             onToggleTheme={handleToggleTheme}
             onChangeTextScale={(textScale) => setPrefs((prev) => ({ ...prev, textScale }))}
             onEditProfile={() => navigate({ view: 'start' })}

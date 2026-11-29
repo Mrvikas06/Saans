@@ -30,6 +30,7 @@ interface AppShellProps {
   aqi: AqiSnapshot | null;
   onSelectTab: (tab: AppRouteTab) => void;
   onChangeLanguage: (lang: Language) => void;
+  onChangeTheme: (theme: UiPrefs['theme']) => void;
   onToggleTheme: () => void;
   onChangeTextScale: (scale: UiPrefs['textScale']) => void;
   onEditProfile: () => void;
@@ -48,6 +49,7 @@ export function AppShell({
   aqi,
   onSelectTab,
   onChangeLanguage,
+  onChangeTheme,
   onToggleTheme,
   onChangeTextScale,
   onEditProfile,
@@ -56,7 +58,7 @@ export function AppShell({
   onConfirmDeleteAll,
   children,
 }: AppShellProps) {
-  const [railExpanded, setRailExpanded] = useState(false);
+  const [railExpanded, setRailExpanded] = useState(true);
 
   const mobileTabs: Array<{ id: AppRouteTab; label: string; icon: ReactNode; raised?: boolean }> = [
     { id: 'today', label: dict.nav.today, icon: <ShieldCheck size={22} aria-hidden="true" /> },
@@ -64,7 +66,7 @@ export function AppShell({
     {
       id: 'ask',
       label: dict.nav.ask,
-      icon: <ChatCircleText size={24} aria-hidden="true" />,
+      icon: <ChatCircleText size={22} aria-hidden="true" />,
       raised: true,
     },
     { id: 'diary', label: dict.nav.diary, icon: <ChartBar size={22} aria-hidden="true" /> },
@@ -72,48 +74,59 @@ export function AppShell({
   ];
 
   const desktopItems: Array<{ id: AppRouteTab; label: string; icon: ReactNode }> = [
-    { id: 'today', label: dict.nav.today, icon: <ShieldCheck size={22} aria-hidden="true" /> },
-    { id: 'indoor', label: dict.nav.indoor, icon: <House size={22} aria-hidden="true" /> },
-    { id: 'ask', label: dict.nav.ask, icon: <ChatCircleText size={22} aria-hidden="true" /> },
-    { id: 'diary', label: dict.nav.diary, icon: <ChartBar size={22} aria-hidden="true" /> },
-    { id: 'family', label: dict.nav.family, icon: <UsersThree size={22} aria-hidden="true" /> },
-    { id: 'sources', label: dict.nav.sources, icon: <BookOpen size={22} aria-hidden="true" /> },
-    { id: 'me', label: dict.nav.me, icon: <UserCircle size={22} aria-hidden="true" /> },
+    { id: 'today', label: dict.nav.today, icon: <ShieldCheck size={20} aria-hidden="true" /> },
+    { id: 'indoor', label: dict.nav.indoor, icon: <House size={20} aria-hidden="true" /> },
+    { id: 'ask', label: dict.nav.ask, icon: <ChatCircleText size={20} aria-hidden="true" /> },
+    { id: 'diary', label: dict.nav.diary, icon: <ChartBar size={20} aria-hidden="true" /> },
+    { id: 'family', label: dict.nav.family, icon: <UsersThree size={20} aria-hidden="true" /> },
+    { id: 'sources', label: dict.nav.sources, icon: <BookOpen size={20} aria-hidden="true" /> },
+    { id: 'me', label: dict.nav.me, icon: <UserCircle size={20} aria-hidden="true" /> },
   ];
 
   const bandMeta = aqi ? getAqiBandMeta(aqi.category) : null;
   const bandLabel = bandMeta ? (prefs.language === 'hi' ? bandMeta.labelHi : bandMeta.labelEn) : '';
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row">
+    <div className="flex min-h-screen flex-col lg:flex-row">
       <a href="#main-content" className="skip-link">
         {dict.skipToContent}
       </a>
 
-      {/* Desktop Left Rail (88px collapsed, 240px pinned/expanded) */}
+      {/* Desktop Left Sidebar (228px expanded by default on desktop, 84px collapsed) */}
       {hasProfile && (
         <aside
           aria-label="Sidebar navigation"
-          className={`hidden lg:flex lg:flex-col lg:shrink-0 lg:border-r lg:border-[var(--saans-border)] lg:bg-[var(--saans-surface)] lg:p-3 ${
-            railExpanded ? 'lg:w-[240px]' : 'lg:w-[88px]'
+          className={`hidden lg:flex lg:shrink-0 lg:flex-col lg:border-r lg:border-[var(--saans-border)] lg:bg-[var(--saans-surface)] lg:p-3.5 ${
+            railExpanded ? 'lg:w-[228px]' : 'lg:w-[84px]'
           }`}
         >
-          <div className="flex items-center justify-between px-2 py-2">
-            <span className="font-display text-lg font-bold tracking-tight">
-              {railExpanded ? dict.appName : 'S'}
-            </span>
+          <div
+            className={`flex items-center gap-2 py-1 ${
+              railExpanded ? 'justify-between px-1.5' : 'flex-col justify-center gap-2.5'
+            }`}
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]">
+                <ShieldCheck size={20} weight="regular" aria-hidden="true" />
+              </span>
+              {railExpanded && (
+                <span className="font-display truncate text-lg font-bold tracking-tight">
+                  {dict.appName}
+                </span>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => setRailExpanded((v) => !v)}
               aria-expanded={railExpanded}
               aria-label={railExpanded ? dict.nav.collapseRail : dict.nav.expandRail}
-              className="saans-control inline-flex min-h-[40px] min-w-[40px] items-center justify-center bg-[var(--saans-surface-alt)]"
+              className="saans-control inline-flex min-h-[38px] min-w-[38px] shrink-0 items-center justify-center border border-[var(--saans-border)] bg-[var(--saans-surface-alt)] hover:opacity-90"
             >
-              <List size={20} aria-hidden="true" />
+              <List size={18} aria-hidden="true" />
             </button>
           </div>
 
-          <nav aria-label="Primary navigation" className="mt-4 flex flex-1 flex-col gap-1.5">
+          <nav aria-label="Primary navigation" className="mt-5 flex flex-1 flex-col gap-1.5">
             {desktopItems.map((item) => {
               const active = activeTab === item.id;
               return (
@@ -123,51 +136,70 @@ export function AppShell({
                   aria-current={active ? 'page' : undefined}
                   onClick={() => onSelectTab(item.id)}
                   className={`saans-control flex min-h-[44px] items-center gap-3 px-3 py-2 text-sm font-semibold ${
-                    railExpanded ? 'justify-start' : 'flex-col justify-center gap-0.5 text-[11px]'
+                    railExpanded
+                      ? 'justify-start'
+                      : 'flex-col justify-center gap-1 px-1 text-[11px]'
                   } ${
                     active
-                      ? 'bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]'
+                      ? 'bg-[var(--saans-accent)] text-[var(--saans-accent-fg)] shadow-sm'
                       : 'text-[var(--saans-text)] hover:bg-[var(--saans-surface-alt)]'
                   }`}
                 >
-                  {item.icon}
-                  <span>{item.label}</span>
+                  <span className="shrink-0">{item.icon}</span>
+                  <span className="truncate">{item.label}</span>
                 </button>
               );
             })}
           </nav>
+
+          {railExpanded && (
+            <div className="saans-card-nested mt-4 p-3 text-xs text-[var(--saans-text-muted)]">
+              WHO · CPCB · GRAP · EPA
+            </div>
+          )}
         </aside>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col pb-20 lg:pb-0">
-        {/* Slim frosted top bar (approximates frosted glass via CSS backdrop-filter with solid fallback) */}
+      <div className="flex min-w-0 flex-1 flex-col pb-24 lg:pb-0">
+        {/* Desktop & Mobile Top Bar */}
         <header className="saans-glass-nav sticky top-0 z-30 border-b border-[var(--saans-border)]">
-          <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-            <div className="flex items-center gap-2">
-              <span className="font-display text-lg font-bold tracking-tight lg:hidden">
-                {dict.appName}
-              </span>
+          <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+              <div
+                className={`flex items-center gap-2 ${hasProfile ? 'lg:hidden' : 'inline-flex'}`}
+              >
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]">
+                  <ShieldCheck size={18} weight="regular" aria-hidden="true" />
+                </span>
+                <span className="font-display text-lg font-bold tracking-tight">
+                  {dict.appName}
+                </span>
+              </div>
+
               {aqi && (
                 <button
                   type="button"
                   onClick={onEditProfile}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[var(--saans-surface-alt)] px-3 text-xs font-semibold"
+                  className="saans-control inline-flex min-h-[40px] max-w-full items-center gap-1.5 border border-[var(--saans-border)] bg-[var(--saans-surface-alt)] px-3 text-xs font-semibold sm:text-sm"
                 >
-                  <MapPin size={16} aria-hidden="true" />
-                  <span>
+                  <MapPin size={16} className="shrink-0" aria-hidden="true" />
+                  <span className="truncate">
                     {aqi.location.wardName
                       ? `${aqi.location.cityName} · ${aqi.location.wardName}`
                       : aqi.location.cityName}
                   </span>
                 </button>
               )}
+
               {aqi && (
                 <span
                   data-aqi-band={aqi.category}
                   className="aqi-band-badge hidden items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold tabular-nums sm:inline-flex"
                 >
                   <AqiCategoryIcon category={aqi.category} size={16} />
-                  AQI {aqi.aqi} · {bandLabel}
+                  <span>
+                    AQI {aqi.aqi} · {bandLabel}
+                  </span>
                 </span>
               )}
             </div>
@@ -176,22 +208,38 @@ export function AppShell({
               <button
                 type="button"
                 onClick={() => onChangeLanguage(prefs.language === 'en' ? 'hi' : 'en')}
-                className="saans-control min-h-[44px] border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3 text-xs font-semibold sm:text-sm"
+                className="saans-control min-h-[40px] border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3 text-xs font-semibold sm:text-sm"
               >
                 {prefs.language === 'en' ? 'Language: हिंदी' : 'भाषा: English'}
               </button>
+
+              <label htmlFor="header-theme-select" className="sr-only">
+                {dict.me.themeLabel}
+              </label>
+              <select
+                id="header-theme-select"
+                aria-label={dict.me.themeLabel}
+                value={prefs.theme}
+                onChange={(e) => onChangeTheme(e.target.value as UiPrefs['theme'])}
+                className="saans-control hidden min-h-[40px] border border-[var(--saans-border)] bg-[var(--saans-surface)] px-2.5 text-xs font-semibold md:block"
+              >
+                <option value="system">{dict.header.themeSystem}</option>
+                <option value="light">{dict.header.themeLight}</option>
+                <option value="dark">{dict.header.themeDark}</option>
+                <option value="black">{dict.header.themeBlack}</option>
+              </select>
 
               <button
                 type="button"
                 onClick={onToggleTheme}
                 aria-pressed={isDarkActive}
                 aria-label={isDarkActive ? dict.header.themeLight : dict.header.themeDark}
-                className="saans-control inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[var(--saans-border)] bg-[var(--saans-surface)]"
+                className="saans-control inline-flex min-h-[40px] min-w-[40px] items-center justify-center border border-[var(--saans-border)] bg-[var(--saans-surface)]"
               >
                 {isDarkActive ? (
-                  <Sun size={20} weight="regular" aria-hidden="true" />
+                  <Sun size={18} weight="regular" aria-hidden="true" />
                 ) : (
-                  <Moon size={20} weight="regular" aria-hidden="true" />
+                  <Moon size={18} weight="regular" aria-hidden="true" />
                 )}
               </button>
 
@@ -203,7 +251,7 @@ export function AppShell({
                 aria-label={dict.header.textSizeLabel}
                 value={prefs.textScale}
                 onChange={(e) => onChangeTextScale(e.target.value as UiPrefs['textScale'])}
-                className="saans-control hidden min-h-[44px] border border-[var(--saans-border)] bg-[var(--saans-surface)] px-2 text-xs font-semibold sm:block"
+                className="saans-control hidden min-h-[40px] border border-[var(--saans-border)] bg-[var(--saans-surface)] px-2 text-xs font-semibold sm:block"
               >
                 <option value="100">100%</option>
                 <option value="130">130%</option>
@@ -214,7 +262,10 @@ export function AppShell({
           </div>
         </header>
 
-        <main id="main-content" className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6">
+        <main
+          id="main-content"
+          className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8"
+        >
           {children}
         </main>
 
@@ -227,7 +278,7 @@ export function AppShell({
       {hasProfile && (
         <nav
           aria-label="Mobile navigation"
-          className="saans-glass-nav fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-5 items-center border-t border-[var(--saans-border)] px-2 lg:hidden"
+          className="saans-glass-nav fixed inset-x-0 bottom-0 z-40 grid h-[68px] grid-cols-5 items-center gap-1 border-t border-[var(--saans-border)] px-2 lg:hidden"
         >
           {mobileTabs.map((tab) => {
             const active = activeTab === tab.id;
@@ -237,18 +288,18 @@ export function AppShell({
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => onSelectTab(tab.id)}
-                className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-semibold ${
+                className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[11px] font-semibold ${
                   tab.raised
                     ? active
-                      ? '-mt-4 bg-[var(--saans-accent)] text-[var(--saans-accent-fg)] shadow-lg py-1.5'
-                      : '-mt-4 bg-[var(--saans-surface)] text-[var(--saans-accent)] shadow-md border border-[var(--saans-border)] py-1.5'
+                      ? 'bg-[var(--saans-accent)] text-[var(--saans-accent-fg)] shadow-md'
+                      : 'border border-[var(--saans-border)] bg-[var(--saans-surface-alt)] text-[var(--saans-accent)]'
                     : active
                       ? 'text-[var(--saans-accent)]'
                       : 'text-[var(--saans-text-muted)]'
                 }`}
               >
                 {tab.icon}
-                <span>{tab.label}</span>
+                <span className="truncate max-w-full">{tab.label}</span>
               </button>
             );
           })}
@@ -268,7 +319,7 @@ export function AppShell({
           <button
             type="button"
             onClick={onCloseDeleteModal}
-            className="saans-control min-h-[44px] bg-[var(--saans-surface-alt)] px-4 text-sm font-semibold"
+            className="saans-control min-h-[44px] border border-[var(--saans-border)] bg-[var(--saans-surface-alt)] px-4 text-sm font-semibold"
           >
             {dict.header.cancel}
           </button>
@@ -278,7 +329,7 @@ export function AppShell({
               onCloseDeleteModal();
               onConfirmDeleteAll();
             }}
-            className="saans-control min-h-[44px] bg-[#8A1F13] px-4 text-sm font-semibold text-white"
+            className="saans-control saans-danger-surface min-h-[44px] px-4 text-sm font-semibold"
           >
             {dict.header.deleteConfirmYes}
           </button>

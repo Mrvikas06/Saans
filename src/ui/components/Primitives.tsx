@@ -106,7 +106,7 @@ export function SheetModal({
       aria-labelledby="sheet-modal-title"
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
     >
-      <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-[28px] bg-[var(--saans-surface)] p-6 shadow-2xl sm:rounded-[28px]">
+      <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-[24px] border border-[var(--saans-border)] bg-[var(--saans-surface)] p-6 shadow-2xl sm:rounded-[24px]">
         <div className="flex items-start justify-between gap-3">
           <h2 id="sheet-modal-title" className="text-xl font-bold">
             {title}

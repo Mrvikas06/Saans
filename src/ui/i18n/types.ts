@@ -17,6 +17,7 @@ export interface TranslationDict {
     languageLabel: string;
     themeSystem: string;
     themeDark: string;
+    themeBlack: string;
     themeLight: string;
     textSizeLabel: string;
     editProfile: string;

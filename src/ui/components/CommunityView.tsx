@@ -74,6 +74,13 @@ export function CommunityView({
     }
   }
 
+  const netCostLabel =
+    summary.netCostDeltaInr < 0
+      ? `-₹${Math.abs(summary.netCostDeltaInr)}`
+      : summary.netCostDeltaInr === 0
+        ? '₹0'
+        : `+₹${summary.netCostDeltaInr}`;
+
   return (
     <div className="space-y-6">
       <header>
@@ -83,7 +90,7 @@ export function CommunityView({
         </p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid items-start gap-6 lg:grid-cols-12">
         {/* Left: Weekly Impact & SVG Chart */}
         <section aria-labelledby="weekly-totals-heading" className="saans-card p-6 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -99,51 +106,78 @@ export function CommunityView({
             </span>
           </div>
 
-          <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="saans-card-nested p-3.5">
+          <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="saans-card-nested min-w-0 p-3.5">
               <dt className="text-xs text-[var(--saans-text-muted)]">
                 {dict.community.totalPmAvoided}
               </dt>
-              <dd className="mt-1 font-display text-2xl font-bold tabular-nums">
+              <dd className="font-display mt-1 break-words text-xl font-bold tabular-nums sm:text-2xl">
                 {summary.totalPm25AvoidedUg} µg
               </dd>
             </div>
-            <div className="saans-card-nested p-3.5">
+            <div className="saans-card-nested min-w-0 p-3.5">
               <dt className="text-xs text-[var(--saans-text-muted)]">
                 {dict.community.totalCo2Avoided}
               </dt>
-              <dd className="mt-1 font-display text-2xl font-bold tabular-nums">
+              <dd className="font-display mt-1 break-words text-xl font-bold tabular-nums sm:text-2xl">
                 {summary.totalCo2eAvoidedGrams >= 1000
                   ? `${(summary.totalCo2eAvoidedGrams / 1000).toFixed(1)} kg`
                   : `${summary.totalCo2eAvoidedGrams} g`}
               </dd>
             </div>
-            <div className="saans-card-nested col-span-2 p-3.5 sm:col-span-1">
+            <div className="saans-card-nested min-w-0 p-3.5">
               <dt className="text-xs text-[var(--saans-text-muted)]">
                 {dict.community.totalCostDelta}
               </dt>
-              <dd className="mt-1 font-display text-2xl font-bold tabular-nums">
-                {summary.netCostDeltaInr <= 0
-                  ? `-₹${Math.abs(summary.netCostDeltaInr)}`
-                  : `+₹${summary.netCostDeltaInr}`}
+              <dd className="font-display mt-1 break-words text-xl font-bold tabular-nums sm:text-2xl">
+                {netCostLabel}
               </dd>
             </div>
           </dl>
 
-          <div className="mt-5">
+          <div className="saans-card-nested mt-5 p-4">
             <svg
-              viewBox="0 0 350 110"
+              viewBox="0 0 364 136"
               role="img"
               aria-label={dict.community.weeklyTotalsHeading}
-              className="h-32 w-full text-[var(--saans-accent)]"
+              className="h-40 w-full text-[var(--saans-accent)]"
             >
               <title>{dict.community.weeklyTotalsHeading}</title>
+              <line
+                x1="12"
+                y1="26"
+                x2="352"
+                y2="26"
+                stroke="var(--saans-border)"
+                strokeDasharray="3 3"
+              />
+              <line
+                x1="12"
+                y1="66"
+                x2="352"
+                y2="66"
+                stroke="var(--saans-border)"
+                strokeDasharray="3 3"
+              />
+              <line x1="12" y1="106" x2="352" y2="106" stroke="var(--saans-border)" />
               {summary.dailyBars.map((bar, idx) => {
-                const barH = Math.max(4, Math.round((bar.pm25AvoidedUg / maxBarUg) * 72));
-                const x = idx * 48 + 14;
-                const y = 84 - barH;
+                const barH = Math.max(6, Math.round((bar.pm25AvoidedUg / maxBarUg) * 76));
+                const x = idx * 48 + 18;
+                const y = 106 - barH;
                 return (
                   <g key={`${bar.dayLabel}-${idx}`}>
+                    {bar.pm25AvoidedUg > 0 && (
+                      <text
+                        x={x + 14}
+                        y={y - 5}
+                        textAnchor="middle"
+                        fontSize="10"
+                        fontWeight="700"
+                        fill="var(--saans-text-secondary)"
+                      >
+                        {bar.pm25AvoidedUg}
+                      </text>
+                    )}
                     <rect
                       x={x}
                       y={y}
@@ -151,13 +185,13 @@ export function CommunityView({
                       height={barH}
                       rx={6}
                       fill="currentColor"
-                      opacity={bar.pm25AvoidedUg > 0 ? 0.92 : 0.2}
+                      opacity={bar.pm25AvoidedUg > 0 ? 0.92 : 0.22}
                     />
                     <text
                       x={x + 14}
-                      y={102}
+                      y={124}
                       textAnchor="middle"
-                      fontSize="10"
+                      fontSize="11"
                       fill="var(--saans-text-muted)"
                     >
                       {bar.dayLabel}
@@ -184,7 +218,7 @@ export function CommunityView({
           <pre
             // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
             tabIndex={0}
-            className="saans-card-nested mt-3 overflow-x-auto whitespace-pre-wrap p-3.5 text-xs sm:text-sm"
+            className="saans-card-nested mt-3 overflow-x-auto whitespace-pre-wrap break-words p-3.5 text-xs leading-relaxed sm:text-sm"
           >
             {shareableText}
           </pre>
@@ -213,7 +247,7 @@ export function CommunityView({
             <button
               type="button"
               onClick={onClearDiary}
-              className="saans-control inline-flex min-h-[44px] items-center gap-1.5 bg-[var(--saans-surface-alt)] px-3 text-xs font-semibold"
+              className="saans-control inline-flex min-h-[40px] items-center gap-1.5 border border-[var(--saans-border)] bg-[var(--saans-surface-alt)] px-3 text-xs font-semibold"
             >
               <Trash size={16} aria-hidden="true" />
               {dict.community.clearDiary}

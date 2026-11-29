@@ -54,8 +54,8 @@ export function IndoorCoachView({ dict, language, aqi, plan }: IndoorCoachViewPr
         </p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left: Window Timing 24h bar + Room Cards */}
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        {/* Left: Window Timing Forecast + Room-by-Room Guide */}
         <div className="space-y-6 lg:col-span-7">
           <section aria-labelledby="ventilation-heading" className="saans-card p-6">
             <div className="flex items-center gap-2 text-[var(--saans-accent)]">
@@ -76,7 +76,7 @@ export function IndoorCoachView({ dict, language, aqi, plan }: IndoorCoachViewPr
                     )}
                     {recommendationLabel(primaryWindow.recommendation)}
                   </span>
-                  <span className="rounded-full bg-[var(--saans-surface)] px-3 py-1 text-xs font-semibold tabular-nums shadow-sm">
+                  <span className="rounded-full border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3 py-1 text-xs font-semibold tabular-nums">
                     {formatHourShort(primaryWindow.startIso, language)} –{' '}
                     {formatHourShort(primaryWindow.endIso, language)} · Min AQI{' '}
                     {primaryWindow.minAqi}
@@ -88,41 +88,35 @@ export function IndoorCoachView({ dict, language, aqi, plan }: IndoorCoachViewPr
               </div>
             )}
 
-            {/* Labelled horizontal 24h bar (not color alone) */}
+            {/* Responsive labelled grid (zero horizontal clip even at 200%) */}
             {hourlySample.length > 0 && (
-              <div
-                role="region"
-                aria-label={dict.indoor.ventilationHeading}
-                // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-                tabIndex={0}
-                className="mt-4 overflow-x-auto pb-2"
-              >
-                <div className="flex min-w-[540px] gap-1.5">
-                  {hourlySample.map((pt) => {
-                    const cat = getAqiCategoryFromValue(pt.aqi);
-                    const isSafeBrief = pt.aqi <= 180;
-                    return (
-                      <div
-                        key={pt.timeIso}
-                        data-aqi-band={cat}
-                        className="aqi-band-badge flex flex-1 flex-col items-center gap-1 rounded-[14px] px-1.5 py-2 text-center text-xs"
-                      >
-                        <span className="font-medium">{formatHourShort(pt.timeIso, language)}</span>
-                        <AqiCategoryIcon category={cat} size={16} />
-                        <span className="font-bold tabular-nums">{pt.aqi}</span>
-                        <span className="text-[11px] font-semibold">
-                          {isSafeBrief
-                            ? language === 'hi'
-                              ? 'खोलें'
-                              : 'Open'
-                            : language === 'hi'
-                              ? 'बंद'
-                              : 'Shut'}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
+              <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(4.75rem,1fr))] gap-2">
+                {hourlySample.map((pt) => {
+                  const cat = getAqiCategoryFromValue(pt.aqi);
+                  const isSafeBrief = pt.aqi <= 180;
+                  return (
+                    <div
+                      key={pt.timeIso}
+                      data-aqi-band={cat}
+                      className="aqi-band-badge flex min-w-0 flex-col items-center justify-center gap-1 rounded-[14px] px-2 py-2.5 text-center text-xs"
+                    >
+                      <span className="truncate font-medium">
+                        {formatHourShort(pt.timeIso, language)}
+                      </span>
+                      <AqiCategoryIcon category={cat} size={16} />
+                      <span className="font-bold tabular-nums">{pt.aqi}</span>
+                      <span className="text-[11px] font-semibold">
+                        {isSafeBrief
+                          ? language === 'hi'
+                            ? 'खोलें'
+                            : 'Open'
+                          : language === 'hi'
+                            ? 'बंद'
+                            : 'Shut'}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </section>
@@ -142,23 +136,11 @@ export function IndoorCoachView({ dict, language, aqi, plan }: IndoorCoachViewPr
               ))}
             </div>
           </section>
-
-          <section aria-labelledby="plants-myth-heading" className="saans-card p-6">
-            <div className="flex items-center gap-2 text-[var(--saans-accent)]">
-              <Plant size={22} weight="regular" aria-hidden="true" />
-              <h2 id="plants-myth-heading" className="text-lg font-bold text-[var(--saans-text)]">
-                {dict.indoor.plantsMythHeading}
-              </h2>
-            </div>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--saans-text-secondary)]">
-              {dict.indoor.plantsMythBody}
-            </p>
-          </section>
         </div>
 
-        {/* Right: Sticky CADR Calculator */}
-        <aside className="lg:col-span-5">
-          <section aria-labelledby="cadr-heading" className="saans-card sticky top-20 p-6">
+        {/* Right: CADR Calculator + Plants vs Purifier Fact Check */}
+        <aside className="space-y-6 lg:col-span-5">
+          <section aria-labelledby="cadr-heading" className="saans-card p-6">
             <div className="flex items-center gap-2 text-[var(--saans-accent)]">
               <SlidersHorizontal size={22} weight="regular" aria-hidden="true" />
               <h2 id="cadr-heading" className="text-xl font-bold text-[var(--saans-text)]">
@@ -166,8 +148,8 @@ export function IndoorCoachView({ dict, language, aqi, plan }: IndoorCoachViewPr
               </h2>
             </div>
 
-            <div className="mt-4 grid grid-cols-3 gap-3">
-              <div>
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="flex flex-col justify-between gap-1.5">
                 <label htmlFor="cadr-length" className="block text-xs font-semibold">
                   {dict.indoor.roomLengthM}
                 </label>
@@ -179,11 +161,11 @@ export function IndoorCoachView({ dict, language, aqi, plan }: IndoorCoachViewPr
                   max={20}
                   value={lengthM}
                   onChange={(e) => setLengthM(Math.max(1.5, Number(e.target.value) || 3))}
-                  className="saans-control mt-1 min-h-[44px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-base tabular-nums"
+                  className="saans-control min-h-[44px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-base tabular-nums"
                 />
               </div>
 
-              <div>
+              <div className="flex flex-col justify-between gap-1.5">
                 <label htmlFor="cadr-width" className="block text-xs font-semibold">
                   {dict.indoor.roomWidthM}
                 </label>
@@ -195,11 +177,11 @@ export function IndoorCoachView({ dict, language, aqi, plan }: IndoorCoachViewPr
                   max={20}
                   value={widthM}
                   onChange={(e) => setWidthM(Math.max(1.5, Number(e.target.value) || 3))}
-                  className="saans-control mt-1 min-h-[44px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-base tabular-nums"
+                  className="saans-control min-h-[44px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-base tabular-nums"
                 />
               </div>
 
-              <div>
+              <div className="flex flex-col justify-between gap-1.5">
                 <label htmlFor="cadr-ceiling" className="block text-xs font-semibold">
                   {dict.indoor.ceilingM}
                 </label>
@@ -211,13 +193,13 @@ export function IndoorCoachView({ dict, language, aqi, plan }: IndoorCoachViewPr
                   max={6}
                   value={ceilingM}
                   onChange={(e) => setCeilingM(Math.max(2, Number(e.target.value) || 3))}
-                  className="saans-control mt-1 min-h-[44px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-base tabular-nums"
+                  className="saans-control min-h-[44px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-base tabular-nums"
                 />
               </div>
             </div>
 
             <div className="saans-card-nested mt-5 p-4">
-              <div className="flex items-baseline justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm text-[var(--saans-text-muted)]">
                   {dict.indoor.requiredCadr}
                 </span>
@@ -225,41 +207,46 @@ export function IndoorCoachView({ dict, language, aqi, plan }: IndoorCoachViewPr
                   {dict.today.estimateTag}
                 </span>
               </div>
-              <p className="mt-1 font-display text-3xl font-bold tabular-nums">
-                {cadr.requiredCadrM3h} m³/h ({cadr.requiredCadrCfm} CFM)
-              </p>
+              <div className="mt-1.5 flex flex-wrap items-baseline gap-2.5">
+                <p className="font-display text-2xl font-bold tabular-nums sm:text-3xl">
+                  {cadr.requiredCadrM3h} m³/h
+                </p>
+                <span className="rounded-full border border-[var(--saans-border)] bg-[var(--saans-surface)] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-[var(--saans-text-secondary)]">
+                  {cadr.requiredCadrCfm} CFM
+                </span>
+              </div>
 
               <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                <div>
+                <div className="min-w-0">
                   <dt className="text-xs text-[var(--saans-text-muted)]">
                     {dict.indoor.recommendedAch}
                   </dt>
-                  <dd className="font-semibold tabular-nums">
+                  <dd className="break-words font-semibold tabular-nums">
                     {cadr.recommendedAch} ACH · {cadr.areaSqM} m²
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-xs text-[var(--saans-text-muted)]">
                     {dict.indoor.diyEquivalent}
                   </dt>
-                  <dd className="font-semibold tabular-nums">
+                  <dd className="break-words font-semibold tabular-nums">
                     {cadr.diyBoxFansNeeded} × MERV-13 {language === 'hi' ? 'फैन' : 'fan(s)'}
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-xs text-[var(--saans-text-muted)]">
                     {dict.indoor.runningCost}
                   </dt>
-                  <dd className="font-semibold tabular-nums">
+                  <dd className="break-words font-semibold tabular-nums">
                     ~{cadr.estimatedWatts}W · ₹{cadr.estimatedDailyElectricityInr}/
                     {language === 'hi' ? 'दिन' : 'd'}
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-xs text-[var(--saans-text-muted)]">
                     {dict.indoor.filterCadence}
                   </dt>
-                  <dd className="font-semibold tabular-nums">
+                  <dd className="break-words font-semibold tabular-nums">
                     {language === 'hi'
                       ? `हर ${cadr.filterChangeMonths} माह`
                       : `Every ${cadr.filterChangeMonths} mo`}
@@ -267,6 +254,18 @@ export function IndoorCoachView({ dict, language, aqi, plan }: IndoorCoachViewPr
                 </div>
               </dl>
             </div>
+          </section>
+
+          <section aria-labelledby="plants-myth-heading" className="saans-card p-6">
+            <div className="flex items-center gap-2 text-[var(--saans-accent)]">
+              <Plant size={22} weight="regular" aria-hidden="true" />
+              <h2 id="plants-myth-heading" className="text-lg font-bold text-[var(--saans-text)]">
+                {dict.indoor.plantsMythHeading}
+              </h2>
+            </div>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--saans-text-secondary)]">
+              {dict.indoor.plantsMythBody}
+            </p>
           </section>
         </aside>
       </div>

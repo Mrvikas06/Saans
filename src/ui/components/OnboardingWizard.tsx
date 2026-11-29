@@ -156,7 +156,7 @@ export function OnboardingWizard({
   const familySensitiveActive = children > 0 || elderly > 0 || sensitive;
 
   return (
-    <div className="mx-auto grid max-w-[1040px] gap-6 lg:grid-cols-12">
+    <div className="mx-auto grid max-w-[1240px] gap-6 lg:grid-cols-12">
       <section aria-labelledby="onboarding-title" className="saans-card p-6 sm:p-8 lg:col-span-7">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-semibold text-[var(--saans-accent)]">
@@ -191,7 +191,7 @@ export function OnboardingWizard({
                   type="button"
                   onClick={handleUseGps}
                   disabled={gpsStatus === 'loading'}
-                  className="saans-control inline-flex min-h-[44px] items-center justify-center gap-2 bg-[var(--saans-surface-alt)] px-4 text-sm font-semibold"
+                  className="saans-control inline-flex min-h-[44px] items-center justify-center gap-2 border border-[var(--saans-border)] bg-[var(--saans-surface-alt)] px-4 text-sm font-semibold"
                 >
                   <MapPin size={20} weight="regular" aria-hidden="true" />
                   {gpsStatus === 'loading' ? dict.onboarding.gpsLoading : dict.onboarding.useGps}
@@ -219,7 +219,7 @@ export function OnboardingWizard({
               )}
 
               <div
-                className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
                 role="group"
                 aria-label={dict.onboarding.stepLocation}
               >
@@ -231,10 +231,10 @@ export function OnboardingWizard({
                       type="button"
                       aria-pressed={selected}
                       onClick={() => setLocation(cityPresetToCoarseLocation(preset))}
-                      className={`saans-control min-h-[48px] px-3.5 py-2.5 text-left text-sm ${
+                      className={`saans-control min-h-[48px] border px-3.5 py-2.5 text-left text-sm ${
                         selected
-                          ? 'bg-[var(--saans-accent)] text-[var(--saans-accent-fg)] font-semibold'
-                          : 'bg-[var(--saans-surface-alt)] hover:opacity-90'
+                          ? 'border-transparent bg-[var(--saans-accent)] font-semibold text-[var(--saans-accent-fg)]'
+                          : 'border-[var(--saans-border)] bg-[var(--saans-surface-alt)] hover:opacity-90'
                       }`}
                     >
                       <div>
@@ -250,8 +250,8 @@ export function OnboardingWizard({
 
           {step === 2 && (
             <div className="space-y-4">
-              <div className="grid grid-cols-3 gap-3">
-                <div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="flex flex-col justify-between gap-1.5">
                   <label htmlFor="adults-input" className="block text-sm font-medium">
                     {dict.onboarding.adults}
                   </label>
@@ -262,10 +262,10 @@ export function OnboardingWizard({
                     max={20}
                     value={adults}
                     onChange={(e) => setAdults(Math.max(0, Number(e.target.value) || 0))}
-                    className="saans-control mt-1 min-h-[48px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-base tabular-nums"
+                    className="saans-control min-h-[48px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-base tabular-nums"
                   />
                 </div>
-                <div>
+                <div className="flex flex-col justify-between gap-1.5">
                   <label htmlFor="children-input" className="block text-sm font-medium">
                     {dict.onboarding.children}
                   </label>
@@ -276,10 +276,10 @@ export function OnboardingWizard({
                     max={15}
                     value={children}
                     onChange={(e) => setChildren(Math.max(0, Number(e.target.value) || 0))}
-                    className="saans-control mt-1 min-h-[48px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-base tabular-nums"
+                    className="saans-control min-h-[48px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-base tabular-nums"
                   />
                 </div>
-                <div>
+                <div className="flex flex-col justify-between gap-1.5">
                   <label htmlFor="elderly-input" className="block text-sm font-medium">
                     {dict.onboarding.elderly}
                   </label>
@@ -290,7 +290,7 @@ export function OnboardingWizard({
                     max={15}
                     value={elderly}
                     onChange={(e) => setElderly(Math.max(0, Number(e.target.value) || 0))}
-                    className="saans-control mt-1 min-h-[48px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-base tabular-nums"
+                    className="saans-control min-h-[48px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-base tabular-nums"
                   />
                 </div>
               </div>
@@ -322,10 +322,10 @@ export function OnboardingWizard({
                       type="button"
                       aria-pressed={commuteMode === val}
                       onClick={() => setCommuteMode(val as CommuteMode)}
-                      className={`min-h-[44px] rounded-full px-3.5 py-1.5 text-sm font-medium ${
+                      className={`min-h-[44px] rounded-full border px-3.5 py-1.5 text-sm font-medium ${
                         commuteMode === val
-                          ? 'bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]'
-                          : 'bg-[var(--saans-surface-alt)]'
+                          ? 'border-transparent bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]'
+                          : 'border-[var(--saans-border)] bg-[var(--saans-surface-alt)]'
                       }`}
                     >
                       {label}
@@ -347,10 +347,10 @@ export function OnboardingWizard({
                       type="button"
                       aria-pressed={cookingFuel === val}
                       onClick={() => setCookingFuel(val as CookingFuel)}
-                      className={`min-h-[44px] rounded-full px-3.5 py-1.5 text-sm font-medium ${
+                      className={`min-h-[44px] rounded-full border px-3.5 py-1.5 text-sm font-medium ${
                         cookingFuel === val
-                          ? 'bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]'
-                          : 'bg-[var(--saans-surface-alt)]'
+                          ? 'border-transparent bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]'
+                          : 'border-[var(--saans-border)] bg-[var(--saans-surface-alt)]'
                       }`}
                     >
                       {label}
@@ -411,10 +411,10 @@ export function OnboardingWizard({
                       type="button"
                       aria-pressed={purifierStatus === val}
                       onClick={() => setPurifierStatus(val as PurifierStatus)}
-                      className={`min-h-[44px] rounded-full px-3.5 py-1.5 text-sm font-medium ${
+                      className={`min-h-[44px] rounded-full border px-3.5 py-1.5 text-sm font-medium ${
                         purifierStatus === val
-                          ? 'bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]'
-                          : 'bg-[var(--saans-surface-alt)]'
+                          ? 'border-transparent bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]'
+                          : 'border-[var(--saans-border)] bg-[var(--saans-surface-alt)]'
                       }`}
                     >
                       {label}
@@ -491,7 +491,7 @@ export function OnboardingWizard({
                 <p
                   id="onboarding-error"
                   role="alert"
-                  className="rounded-[14px] bg-[#F9C9C0] px-3.5 py-2.5 text-sm font-semibold text-[#8A1F13]"
+                  className="saans-danger-surface rounded-[14px] px-3.5 py-2.5 text-sm font-semibold"
                 >
                   {errorMsg}
                 </p>
@@ -505,7 +505,7 @@ export function OnboardingWizard({
                 <button
                   type="button"
                   onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3 | 4)}
-                  className="saans-control min-h-[48px] bg-[var(--saans-surface-alt)] px-4 text-sm font-semibold"
+                  className="saans-control min-h-[48px] border border-[var(--saans-border)] bg-[var(--saans-surface-alt)] px-4 text-sm font-semibold"
                 >
                   {dict.onboarding.back}
                 </button>

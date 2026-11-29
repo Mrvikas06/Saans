@@ -1,7 +1,12 @@
 @import 'tailwindcss';
 
 @custom-variant dark {
-  &:where([data-theme='dark'], [data-theme='dark'] *) {
+  &:where(
+    [data-theme='dark'],
+    [data-theme='dark'] *,
+    [data-theme='black'],
+    [data-theme='black'] *
+  ) {
     @slot;
   }
   @media (prefers-color-scheme: dark) {
@@ -11,13 +16,14 @@
   }
 }
 
-/* Clear Dawn (light) & Night Haze (dark) tokens */
-:root {
-  color-scheme: light dark;
+/* Clear Dawn (light), Night Haze (dark), and Pure Dark Black (black) tokens */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
   --saans-bg: #f7f5f0;
   --saans-surface: #ffffff;
   --saans-surface-alt: #efece5;
-  --saans-border: #e1ddd3;
+  --saans-border: #dcd7cc;
   --saans-text: #10201e;
   --saans-text-secondary: #2f423f;
   --saans-text-muted: #4b5a57;
@@ -28,8 +34,14 @@
   --saans-teal-50: #eef8f6;
   --saans-saffron: #e39b2d;
   --saans-saffron-fg: #10201e;
+  --saans-danger-bg: #fde8e4;
+  --saans-danger-text: #8a1f13;
+  --saans-danger-border: #e5a398;
+  --saans-warn-bg: #fbefc2;
+  --saans-warn-text: #6b4a00;
+  --saans-warn-border: #d4b252;
   --saans-focus: #0e6b63;
-  --saans-glass-bg: rgba(255, 255, 255, 0.84);
+  --saans-glass-bg: rgba(255, 255, 255, 0.86);
   --saans-shadow-card:
     0 1px 2px rgba(16, 32, 30, 0.05), 0 6px 16px rgba(16, 32, 30, 0.05),
     0 16px 32px rgba(16, 32, 30, 0.04);
@@ -38,49 +50,91 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --saans-bg: #0c1514;
-    --saans-surface: #13201e;
-    --saans-surface-alt: #1a2b28;
-    --saans-border: #283c38;
+  :root:not([data-theme='light']):not([data-theme='black']) {
+    color-scheme: dark;
+    --saans-bg: #0a100f;
+    --saans-surface: #121b1a;
+    --saans-surface-alt: #192523;
+    --saans-border: #263532;
     --saans-text: #e8f0ee;
     --saans-text-secondary: #c5d6d2;
     --saans-text-muted: #9fb3af;
     --saans-accent: #4fd1c0;
     --saans-accent-hover: #6ee0d1;
-    --saans-accent-fg: #0c1514;
+    --saans-accent-fg: #071412;
     --saans-teal-100: #173632;
     --saans-teal-50: #112825;
     --saans-saffron: #f2b456;
-    --saans-saffron-fg: #0c1514;
+    --saans-saffron-fg: #0a100f;
+    --saans-danger-bg: #2b1210;
+    --saans-danger-text: #fdb9ae;
+    --saans-danger-border: #8a3226;
+    --saans-warn-bg: #261e09;
+    --saans-warn-text: #f9dc82;
+    --saans-warn-border: #785b14;
     --saans-focus: #4fd1c0;
-    --saans-glass-bg: rgba(19, 32, 30, 0.86);
+    --saans-glass-bg: rgba(14, 22, 21, 0.88);
     --saans-shadow-card:
-      0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.25), 0 18px 36px rgba(0, 0, 0, 0.2);
-    --saans-shadow-nested: 0 1px 3px rgba(0, 0, 0, 0.28);
+      0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 20px rgba(0, 0, 0, 0.32), 0 18px 36px rgba(0, 0, 0, 0.24);
+    --saans-shadow-nested: 0 1px 3px rgba(0, 0, 0, 0.3);
   }
 }
 
 :root[data-theme='dark'] {
-  --saans-bg: #0c1514;
-  --saans-surface: #13201e;
-  --saans-surface-alt: #1a2b28;
-  --saans-border: #283c38;
+  color-scheme: dark;
+  --saans-bg: #0a100f;
+  --saans-surface: #121b1a;
+  --saans-surface-alt: #192523;
+  --saans-border: #263532;
   --saans-text: #e8f0ee;
   --saans-text-secondary: #c5d6d2;
   --saans-text-muted: #9fb3af;
   --saans-accent: #4fd1c0;
   --saans-accent-hover: #6ee0d1;
-  --saans-accent-fg: #0c1514;
+  --saans-accent-fg: #071412;
   --saans-teal-100: #173632;
   --saans-teal-50: #112825;
   --saans-saffron: #f2b456;
-  --saans-saffron-fg: #0c1514;
+  --saans-saffron-fg: #0a100f;
+  --saans-danger-bg: #2b1210;
+  --saans-danger-text: #fdb9ae;
+  --saans-danger-border: #8a3226;
+  --saans-warn-bg: #261e09;
+  --saans-warn-text: #f9dc82;
+  --saans-warn-border: #785b14;
   --saans-focus: #4fd1c0;
-  --saans-glass-bg: rgba(19, 32, 30, 0.86);
+  --saans-glass-bg: rgba(14, 22, 21, 0.88);
   --saans-shadow-card:
-    0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.25), 0 18px 36px rgba(0, 0, 0, 0.2);
-  --saans-shadow-nested: 0 1px 3px rgba(0, 0, 0, 0.28);
+    0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 20px rgba(0, 0, 0, 0.32), 0 18px 36px rgba(0, 0, 0, 0.24);
+  --saans-shadow-nested: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme='black'] {
+  color-scheme: dark;
+  --saans-bg: #000000;
+  --saans-surface: #0b0e0e;
+  --saans-surface-alt: #141919;
+  --saans-border: #242c2b;
+  --saans-text: #f2f6f5;
+  --saans-text-secondary: #cad6d4;
+  --saans-text-muted: #a1b0ad;
+  --saans-accent: #4fd1c0;
+  --saans-accent-hover: #6ee0d1;
+  --saans-accent-fg: #041412;
+  --saans-teal-100: #122d29;
+  --saans-teal-50: #0c1f1d;
+  --saans-saffron: #f2b456;
+  --saans-saffron-fg: #080a0a;
+  --saans-danger-bg: #240d0c;
+  --saans-danger-text: #fdb9ae;
+  --saans-danger-border: #8a3226;
+  --saans-warn-bg: #211906;
+  --saans-warn-text: #f9dc82;
+  --saans-warn-border: #785b14;
+  --saans-focus: #4fd1c0;
+  --saans-glass-bg: rgba(6, 8, 8, 0.9);
+  --saans-shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.03), 0 12px 28px rgba(0, 0, 0, 0.65);
+  --saans-shadow-nested: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
 html {
@@ -149,28 +203,43 @@ h3,
   top: 0.75rem;
 }
 
-/* Concentric radii & shadow surfaces */
+/* Concentric radii, crisp borders across dark/black & light, and shadow surfaces */
 .saans-card {
   background-color: var(--saans-surface);
-  border-radius: 28px;
+  border: 1px solid var(--saans-border);
+  border-radius: 24px;
   box-shadow: var(--saans-shadow-card);
 }
 
 .saans-card-nested {
   background-color: var(--saans-surface-alt);
+  border: 1px solid var(--saans-border);
   border-radius: 16px;
   box-shadow: var(--saans-shadow-nested);
+}
+
+.saans-danger-surface {
+  background-color: var(--saans-danger-bg);
+  color: var(--saans-danger-text);
+  border: 1px solid var(--saans-danger-border);
+}
+
+.saans-warn-surface {
+  background-color: var(--saans-warn-bg);
+  color: var(--saans-warn-text);
+  border: 1px solid var(--saans-warn-border);
 }
 
 .saans-control {
   border-radius: 14px;
   transition:
     transform 150ms var(--saans-ease),
-    background-color 150ms var(--saans-ease);
+    background-color 150ms var(--saans-ease),
+    border-color 150ms var(--saans-ease);
 }
 
 .saans-control:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 /* Frosted glass navigation surface with reduced-transparency fallback */
@@ -199,8 +268,8 @@ h3,
     box-shadow: 0 0 0 0 rgba(14, 107, 99, 0.14);
   }
   50% {
-    transform: scale(1.02);
-    box-shadow: 0 0 0 12px rgba(14, 107, 99, 0.03);
+    transform: scale(1.015);
+    box-shadow: 0 0 0 10px rgba(79, 209, 192, 0.06);
   }
 }
 
@@ -332,36 +401,38 @@ h3,
   }
 }
 
-:root[data-theme='dark'] .aqi-band-badge[data-aqi-band='good'] {
+:is(:root[data-theme='dark'], :root[data-theme='black']) .aqi-band-badge[data-aqi-band='good'] {
   background-color: rgba(39, 138, 79, 0.22);
   color: #a7ecc0;
   border-color: #4fd182;
 }
-:root[data-theme='dark'] .aqi-band-badge[data-aqi-band='satisfactory'] {
+:is(:root[data-theme='dark'], :root[data-theme='black'])
+  .aqi-band-badge[data-aqi-band='satisfactory'] {
   background-color: rgba(111, 143, 14, 0.22);
   color: #d6ec92;
   border-color: #a3c936;
 }
-:root[data-theme='dark'] .aqi-band-badge[data-aqi-band='moderate'] {
+:is(:root[data-theme='dark'], :root[data-theme='black']) .aqi-band-badge[data-aqi-band='moderate'] {
   background-color: rgba(168, 122, 0, 0.22);
   color: #f9dc82;
   border-color: #e5ae24;
 }
-:root[data-theme='dark'] .aqi-band-badge[data-aqi-band='poor'] {
+:is(:root[data-theme='dark'], :root[data-theme='black']) .aqi-band-badge[data-aqi-band='poor'] {
   background-color: rgba(194, 94, 10, 0.22);
   color: #fbc28d;
   border-color: #ec8a3e;
 }
-:root[data-theme='dark'] .aqi-band-badge[data-aqi-band='very_poor'] {
+:is(:root[data-theme='dark'], :root[data-theme='black'])
+  .aqi-band-badge[data-aqi-band='very_poor'] {
   background-color: rgba(217, 72, 47, 0.22);
   color: #fbb0a3;
   border-color: #f0755f;
 }
-:root[data-theme='dark'] .aqi-band-badge[data-aqi-band='severe'] {
+:is(:root[data-theme='dark'], :root[data-theme='black']) .aqi-band-badge[data-aqi-band='severe'] {
   background-color: rgba(142, 27, 75, 0.25);
   color: #f3b4cd;
   border-color: #da5b90;
 }
-:root[data-theme='dark'] .saans-haze-wash {
+:is(:root[data-theme='dark'], :root[data-theme='black']) .saans-haze-wash {
   background-image: linear-gradient(180deg, rgba(79, 209, 192, 0.08) 0%, transparent 100%);
 }

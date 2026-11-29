@@ -19,6 +19,7 @@ export const EN_DICT: TranslationDict = {
     languageLabel: 'Language',
     themeSystem: 'System',
     themeDark: 'Dark mode',
+    themeBlack: 'Black OLED',
     themeLight: 'Light mode',
     textSizeLabel: 'Text size',
     editProfile: 'Edit household',

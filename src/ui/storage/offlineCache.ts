@@ -27,7 +27,7 @@ const CachedBundleSchema = z.object({
 export type CachedPlanBundle = z.infer<typeof CachedBundleSchema>;
 
 const UiPrefsSchema = z.object({
-  theme: z.enum(['system', 'light', 'dark']).default('system'),
+  theme: z.enum(['system', 'light', 'dark', 'black']).default('system'),
   textScale: z.enum(['100', '130', '165', '200']).default('100'),
   language: z.enum(['en', 'hi']).default('en'),
 });

@@ -15,6 +15,7 @@ import { formatStalenessLabel } from '../storage/offlineCache';
 import {
   AqiCategoryIcon,
   CaretDown,
+  ChatCircleText,
   Check,
   Microphone,
   PaperPlaneTilt,
@@ -120,6 +121,13 @@ export function TodayView({
   const grapLabel = formatGrapLabel(aqi.grapStage, language);
   const staleness = formatStalenessLabel(savedAtIso || aqi.fetchedAtIso, language);
 
+  const inversionLabel =
+    aqi.weather.inversionRisk === 'high'
+      ? dict.today.inversionHigh
+      : aqi.weather.inversionRisk === 'moderate'
+        ? dict.today.inversionModerate
+        : dict.today.inversionLow;
+
   const visibleActions = useMemo(
     () => plan.actions.filter((a) => !dismissedIds.includes(a.id)),
     [plan.actions, dismissedIds]
@@ -215,9 +223,9 @@ export function TodayView({
         <div
           role="status"
           aria-live="polite"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] bg-[#FBEFC2] px-4 py-3 text-sm text-[#6B4A00]"
+          className="saans-warn-surface flex flex-wrap items-center justify-between gap-3 rounded-[16px] px-4 py-3 text-sm"
         >
-          <div>
+          <div className="min-w-0 flex-1">
             <p className="font-semibold">
               {isOffline
                 ? dict.offline.offlineBanner
@@ -234,7 +242,7 @@ export function TodayView({
             type="button"
             onClick={onRefresh}
             disabled={isRefreshing}
-            className="saans-control min-h-[44px] bg-white/80 px-3.5 py-1.5 text-sm font-semibold text-[#6B4A00]"
+            className="saans-control min-h-[40px] shrink-0 border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3.5 py-1.5 text-sm font-semibold text-[var(--saans-text)]"
           >
             {dict.offline.retry}
           </button>
@@ -242,7 +250,7 @@ export function TodayView({
       )}
 
       {/* Desktop 12-column Today layout */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid items-start gap-6 lg:grid-cols-12">
         {/* AQI Hero (Cols 1-5) */}
         <section
           aria-labelledby="aqi-hero-heading"
@@ -250,8 +258,8 @@ export function TodayView({
           data-aqi-band={aqi.category}
           className="saans-card saans-haze-wash p-6 lg:col-span-5"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
               <h1
                 id="aqi-hero-heading"
                 className="text-sm font-semibold text-[var(--saans-text-secondary)]"
@@ -264,17 +272,17 @@ export function TodayView({
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
                 onClick={onToggleSpeakPlan}
                 aria-label={isSpeaking ? dict.today.stopAudio : dict.today.readAloud}
-                className="saans-control inline-flex min-h-[44px] items-center gap-1.5 bg-[var(--saans-surface)]/80 px-3 text-xs font-semibold shadow-sm"
+                className="saans-control inline-flex min-h-[40px] items-center gap-1.5 border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3 text-xs font-semibold"
               >
                 {isSpeaking ? (
-                  <Stop size={18} weight="regular" aria-hidden="true" />
+                  <Stop size={16} weight="regular" aria-hidden="true" />
                 ) : (
-                  <SpeakerHigh size={18} weight="regular" aria-hidden="true" />
+                  <SpeakerHigh size={16} weight="regular" aria-hidden="true" />
                 )}
                 <span>{isSpeaking ? dict.today.stopAudio : dict.today.readAloud}</span>
               </button>
@@ -283,17 +291,23 @@ export function TodayView({
                 type="button"
                 onClick={onRefresh}
                 disabled={isRefreshing}
-                className="saans-control min-h-[44px] bg-[var(--saans-surface)]/80 px-3 text-xs font-semibold shadow-sm disabled:opacity-50"
+                className="saans-control min-h-[40px] border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3 text-xs font-semibold disabled:opacity-50"
               >
                 {dict.today.refreshPlan}
               </button>
             </div>
           </div>
 
-          <div className="mt-6 flex flex-col items-center text-center">
-            <div className="saans-breathing-ring flex h-44 w-44 flex-col items-center justify-center rounded-full border-4 border-[var(--saans-accent)]/25 bg-[var(--saans-surface)] shadow-md sm:h-56 sm:w-56">
-              <span className="font-display text-[88px] font-bold leading-none tabular-nums sm:text-[116px] xl:text-[132px]">
+          <div className="mt-5 flex flex-col items-center text-center">
+            <div
+              style={{ containerType: 'inline-size' }}
+              className="saans-breathing-ring flex aspect-square w-full max-w-[13.5rem] flex-col items-center justify-center overflow-hidden rounded-full border-4 border-[var(--saans-accent)]/35 bg-[var(--saans-surface)] px-4 shadow-md sm:max-w-[14.5rem]"
+            >
+              <span className="font-display max-w-full text-[28cqi] font-bold leading-none tabular-nums">
                 {aqi.aqi}
+              </span>
+              <span className="mt-2 text-xs font-bold uppercase tracking-widest text-[var(--saans-text-muted)]">
+                AQI
               </span>
             </div>
 
@@ -302,15 +316,15 @@ export function TodayView({
                 data-aqi-band={aqi.category}
                 className="aqi-band-badge inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-sm font-bold"
               >
-                <AqiCategoryIcon category={aqi.category} size={20} />
+                <AqiCategoryIcon category={aqi.category} size={18} />
                 {bandLabel}
               </span>
 
-              <span className="rounded-full bg-[var(--saans-surface)] px-3 py-1 text-xs font-semibold shadow-sm">
+              <span className="rounded-full border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3 py-1 text-xs font-semibold tabular-nums">
                 {getPollutantLabel(aqi.dominantPollutant)} · {Math.round(aqi.pollutants.pm25)} µg/m³
               </span>
 
-              <span className="rounded-full bg-[var(--saans-surface)] px-3 py-1 text-xs font-semibold shadow-sm">
+              <span className="rounded-full border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3 py-1 text-xs font-semibold">
                 {grapLabel}
               </span>
             </div>
@@ -325,8 +339,36 @@ export function TodayView({
 
           <p className="mt-4 text-sm text-[var(--saans-text-secondary)]">{bandAdvisory}</p>
 
+          {/* Weather & pollutant conditions grid */}
+          <dl className="mt-4 grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-4 lg:grid-cols-2">
+            <div className="saans-card-nested min-w-0 p-3">
+              <dt className="text-[var(--saans-text-muted)]">{dict.today.dominantLabel}</dt>
+              <dd className="mt-0.5 break-words text-sm font-bold tabular-nums">
+                PM2.5 {Math.round(aqi.pollutants.pm25)} · PM10 {Math.round(aqi.pollutants.pm10)}
+              </dd>
+            </div>
+            <div className="saans-card-nested min-w-0 p-3">
+              <dt className="text-[var(--saans-text-muted)]">{dict.today.weatherWind}</dt>
+              <dd className="mt-0.5 break-words text-sm font-bold tabular-nums">
+                {Math.round(aqi.weather.windSpeedKmh)} km/h · {inversionLabel}
+              </dd>
+            </div>
+            <div className="saans-card-nested min-w-0 p-3">
+              <dt className="text-[var(--saans-text-muted)]">{dict.today.weatherTemp}</dt>
+              <dd className="mt-0.5 break-words text-sm font-bold tabular-nums">
+                {Math.round(aqi.weather.tempC)}°C
+              </dd>
+            </div>
+            <div className="saans-card-nested min-w-0 p-3">
+              <dt className="text-[var(--saans-text-muted)]">{dict.today.weatherHumidity}</dt>
+              <dd className="mt-0.5 break-words text-sm font-bold tabular-nums">
+                {Math.round(aqi.weather.humidityPct)}%
+              </dd>
+            </div>
+          </dl>
+
           {/* Family member switcher chips */}
-          <div className="mt-5 border-t border-[var(--saans-border)] pt-4">
+          <div className="mt-4 border-t border-[var(--saans-border)] pt-4">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--saans-text-muted)]">
                 <UsersThree size={16} aria-hidden="true" />
@@ -335,7 +377,7 @@ export function TodayView({
               <button
                 type="button"
                 onClick={() => onNavigateTab('family')}
-                className="min-h-[40px] px-2 text-xs font-semibold text-[var(--saans-accent)] underline"
+                className="min-h-[36px] px-2 text-xs font-semibold text-[var(--saans-accent)] underline"
               >
                 {dict.nav.family} →
               </button>
@@ -354,16 +396,16 @@ export function TodayView({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setActiveMemberKey(chip.key)}
-                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${
+                    className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${
                       selected
-                        ? 'bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]'
-                        : 'bg-[var(--saans-surface)] text-[var(--saans-text)] shadow-sm'
+                        ? 'border-transparent bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]'
+                        : 'border-[var(--saans-border)] bg-[var(--saans-surface)] text-[var(--saans-text)]'
                     }`}
                   >
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--saans-saffron)] text-[11px] font-bold text-[var(--saans-saffron-fg)]">
+                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--saans-saffron)] text-[10px] font-bold text-[var(--saans-saffron-fg)]">
                       {chip.initials}
                     </span>
-                    {chip.label}
+                    <span className="truncate">{chip.label}</span>
                   </button>
                 );
               })}
@@ -376,14 +418,14 @@ export function TodayView({
 
         {/* Ranked 3 Action Cards (Cols 6-12) */}
         <section aria-labelledby="plan-heading" className="space-y-4 lg:col-span-7">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
               <h2 id="plan-heading" className="text-2xl font-bold">
                 {dict.today.planHeading}
               </h2>
               <p className="text-sm text-[var(--saans-text-muted)]">{dict.today.planSubheading}</p>
             </div>
-            <span className="rounded-full bg-[var(--saans-saffron)] px-3 py-1 text-xs font-semibold text-[var(--saans-saffron-fg)]">
+            <span className="shrink-0 rounded-full bg-[var(--saans-saffron)] px-3 py-1 text-xs font-semibold text-[var(--saans-saffron-fg)]">
               {dict.today.estimateTag}: {dict.today.estimatedNote}
             </span>
           </div>
@@ -392,7 +434,7 @@ export function TodayView({
             <button
               type="button"
               onClick={() => setDismissedIds([])}
-              className="saans-control min-h-[44px] bg-[var(--saans-surface-alt)] px-3.5 text-xs font-semibold"
+              className="saans-control min-h-[40px] border border-[var(--saans-border)] bg-[var(--saans-surface-alt)] px-3.5 text-xs font-semibold"
             >
               {dict.today.restoreSkipped} ({dismissedIds.length})
             </button>
@@ -414,20 +456,20 @@ export function TodayView({
                   data-aqi-band={aqi.category}
                   className="saans-card saans-aqi-stripe p-5"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="space-y-1.5">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0 flex-1 space-y-1.5">
                       <ActionVerbChip slot={action.slot} label={slotLabel(action.slot)} />
                       <h3 className="text-lg font-semibold leading-snug">{action.title}</h3>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={() => onLogAction(action)}
                         disabled={isLogged}
-                        className={`saans-control inline-flex min-h-[44px] items-center gap-1.5 px-4 text-sm font-semibold ${
+                        className={`saans-control inline-flex min-h-[42px] items-center gap-1.5 px-4 text-sm font-semibold ${
                           isLogged
-                            ? 'bg-[var(--saans-teal-100)] text-[var(--saans-accent)]'
+                            ? 'border border-[var(--saans-accent)]/40 bg-[var(--saans-teal-100)] text-[var(--saans-accent)]'
                             : 'bg-[var(--saans-accent)] text-[var(--saans-accent-fg)] hover:bg-[var(--saans-accent-hover)]'
                         }`}
                       >
@@ -439,7 +481,7 @@ export function TodayView({
                         <button
                           type="button"
                           onClick={() => setDismissedIds((prev) => [...prev, action.id])}
-                          className="saans-control min-h-[44px] bg-[var(--saans-surface-alt)] px-3 text-xs font-medium text-[var(--saans-text-muted)]"
+                          className="saans-control min-h-[42px] border border-[var(--saans-border)] bg-[var(--saans-surface-alt)] px-3 text-xs font-medium text-[var(--saans-text-muted)]"
                         >
                           {dict.today.notForMe}
                         </button>
@@ -447,24 +489,24 @@ export function TodayView({
                     </div>
                   </div>
 
-                  <p className="mt-2 text-base text-[var(--saans-text-secondary)]">
+                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--saans-text-secondary)] sm:text-base">
                     {action.summary}
                   </p>
 
-                  <dl className="saans-card-nested mt-4 grid grid-cols-1 gap-2 p-3.5 text-sm sm:grid-cols-3">
-                    <div>
+                  <dl className="saans-card-nested mt-4 grid grid-cols-1 gap-3 p-3.5 text-sm sm:grid-cols-3">
+                    <div className="min-w-0">
                       <dt className="text-xs text-[var(--saans-text-muted)]">
                         {dict.today.exposureLabel}
                       </dt>
-                      <dd className="font-bold tabular-nums">
+                      <dd className="mt-0.5 break-words font-bold tabular-nums">
                         −{action.impact.exposureReductionPct}% ({action.impact.pm25AvoidedUg} µg)
                       </dd>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <dt className="text-xs text-[var(--saans-text-muted)]">
                         {dict.today.emissionsLabel}
                       </dt>
-                      <dd className="font-bold tabular-nums">
+                      <dd className="mt-0.5 break-words font-bold tabular-nums">
                         {formatEmissions(
                           action.impact.co2eAvoidedGrams,
                           action.impact.pmEmittedAvoidedMg,
@@ -472,11 +514,11 @@ export function TodayView({
                         )}
                       </dd>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <dt className="text-xs text-[var(--saans-text-muted)]">
                         {dict.today.costTimeLabel}
                       </dt>
-                      <dd className="font-bold tabular-nums">
+                      <dd className="mt-0.5 break-words font-bold tabular-nums">
                         {formatCostAndTime(
                           action.impact.costDeltaInr,
                           action.impact.timeDeltaMinutes,
@@ -490,7 +532,7 @@ export function TodayView({
                     <button
                       type="button"
                       onClick={() => setSelectedWhyAction(action)}
-                      className="saans-control inline-flex min-h-[44px] items-center gap-1.5 bg-[var(--saans-teal-50)] px-3.5 text-sm font-semibold text-[var(--saans-accent)]"
+                      className="saans-control inline-flex min-h-[40px] items-center gap-1.5 border border-[var(--saans-border)] bg-[var(--saans-teal-50)] px-3.5 text-sm font-semibold text-[var(--saans-accent)]"
                     >
                       {dict.today.whyAdvice}
                       <CaretDown size={16} weight="regular" aria-hidden="true" />
@@ -507,100 +549,106 @@ export function TodayView({
         </section>
       </div>
 
-      {/* Hourly Outlook & Weather Strip */}
-      <section aria-label={dict.indoor.ventilationHeading} className="saans-card p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Wind
-              size={22}
-              weight="regular"
-              className="text-[var(--saans-accent)]"
-              aria-hidden="true"
-            />
-            <div>
-              <h2 className="text-lg font-bold">{dict.indoor.ventilationHeading}</h2>
-              {bestWindow && (
-                <p className="text-sm text-[var(--saans-text-secondary)]">{bestWindow.reason}</p>
-              )}
+      {/* Desktop Bottom Companion Grid: Hourly Outlook (8 cols) + Quick Ask (4 cols) */}
+      <div className="grid items-stretch gap-6 lg:grid-cols-12">
+        <section
+          aria-label={dict.indoor.ventilationHeading}
+          className="saans-card flex flex-col justify-between p-5 lg:col-span-8"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Wind
+                size={22}
+                weight="regular"
+                className="shrink-0 text-[var(--saans-accent)]"
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <h2 className="text-lg font-bold">{dict.indoor.ventilationHeading}</h2>
+                {bestWindow && (
+                  <p className="text-sm text-[var(--saans-text-secondary)]">{bestWindow.reason}</p>
+                )}
+              </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigateTab('indoor')}
+              className="saans-control min-h-[40px] shrink-0 border border-[var(--saans-border)] bg-[var(--saans-surface-alt)] px-4 text-sm font-semibold"
+            >
+              {dict.nav.indoor} →
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigateTab('indoor')}
-            className="saans-control min-h-[44px] bg-[var(--saans-surface-alt)] px-4 text-sm font-semibold"
-          >
-            {dict.nav.indoor} →
-          </button>
-        </div>
+          {aqi.hourly.length > 0 && (
+            <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(4.75rem,1fr))] gap-2">
+              {aqi.hourly.slice(0, 12).map((pt) => {
+                const cat = getAqiCategoryFromValue(pt.aqi);
+                const hourStr = new Date(pt.timeIso).toLocaleTimeString(
+                  language === 'hi' ? 'hi-IN' : 'en-IN',
+                  { hour: 'numeric' }
+                );
+                return (
+                  <div
+                    key={pt.timeIso}
+                    data-aqi-band={cat}
+                    className="aqi-band-badge flex min-w-0 flex-col items-center justify-center gap-1 rounded-[14px] p-2 text-center text-xs"
+                  >
+                    <span className="font-medium">{hourStr}</span>
+                    <AqiCategoryIcon category={cat} size={16} />
+                    <span className="font-bold tabular-nums">{pt.aqi}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
 
-        {aqi.hourly.length > 0 && (
-          <div
-            role="region"
-            aria-label={dict.indoor.ventilationHeading}
-            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-            tabIndex={0}
-            className="mt-4 flex gap-2 overflow-x-auto pb-1"
-          >
-            {aqi.hourly.slice(0, 12).map((pt) => {
-              const cat = getAqiCategoryFromValue(pt.aqi);
-              const hourStr = new Date(pt.timeIso).toLocaleTimeString(
-                language === 'hi' ? 'hi-IN' : 'en-IN',
-                { hour: 'numeric' }
-              );
-              return (
-                <div
-                  key={pt.timeIso}
-                  className="saans-card-nested flex min-w-[78px] shrink-0 flex-col items-center gap-1 p-2.5 text-center text-xs"
-                >
-                  <span className="text-[var(--saans-text-muted)]">{hourStr}</span>
-                  <AqiCategoryIcon category={cat} size={18} />
-                  <span className="font-bold tabular-nums">{pt.aqi}</span>
-                </div>
-              );
-            })}
+        <section className="saans-card flex flex-col justify-between p-5 lg:col-span-4">
+          <div className="flex items-center gap-2 text-[var(--saans-accent)]">
+            <ChatCircleText size={20} weight="regular" aria-hidden="true" />
+            <h2 className="text-lg font-bold text-[var(--saans-text)]">{dict.chat.heading}</h2>
           </div>
-        )}
-      </section>
+          <p className="mt-1 text-xs text-[var(--saans-text-muted)]">{dict.chat.subheading}</p>
 
-      {/* Quick-ask bar */}
-      <form
-        onSubmit={handleQuickAskSubmit}
-        className="saans-card flex flex-wrap items-center gap-2 p-3"
-      >
-        <label htmlFor="today-quick-ask" className="sr-only">
-          {dict.today.quickAskPlaceholder}
-        </label>
-        <input
-          id="today-quick-ask"
-          type="text"
-          value={quickInput}
-          onChange={(e) => setQuickInput(e.target.value)}
-          placeholder={dict.today.quickAskPlaceholder}
-          className="min-h-[44px] min-w-[180px] flex-1 bg-transparent px-3 text-base"
-        />
+          <form onSubmit={handleQuickAskSubmit} className="mt-4 space-y-2.5">
+            <label htmlFor="today-quick-ask" className="sr-only">
+              {dict.today.quickAskPlaceholder}
+            </label>
+            <input
+              id="today-quick-ask"
+              type="text"
+              value={quickInput}
+              onChange={(e) => setQuickInput(e.target.value)}
+              placeholder={dict.today.quickAskPlaceholder}
+              className="saans-control min-h-[44px] w-full border border-[var(--saans-border)] bg-[var(--saans-surface-alt)] px-3.5 text-sm"
+            />
 
-        <button
-          type="button"
-          onClick={() => {
-            if (isListening) stopListening();
-            else startListening(language, (text) => setQuickInput(text));
-          }}
-          aria-label={isListening ? dict.chat.voiceStop : dict.chat.voiceStart}
-          className="saans-control inline-flex min-h-[44px] min-w-[44px] items-center justify-center bg-[var(--saans-surface-alt)]"
-        >
-          <Microphone size={20} weight="regular" aria-hidden="true" />
-        </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (isListening) stopListening();
+                  else startListening(language, (text) => setQuickInput(text));
+                }}
+                aria-label={isListening ? dict.chat.voiceStop : dict.chat.voiceStart}
+                className="saans-control inline-flex min-h-[42px] min-w-[42px] items-center justify-center border border-[var(--saans-border)] bg-[var(--saans-surface-alt)]"
+              >
+                <Microphone size={18} weight="regular" aria-hidden="true" />
+              </button>
 
-        <button
-          type="submit"
-          aria-label={dict.chat.send}
-          className="saans-control inline-flex min-h-[44px] items-center gap-1.5 bg-[var(--saans-accent)] px-4 text-sm font-semibold text-[var(--saans-accent-fg)]"
-        >
-          <PaperPlaneTilt size={18} weight="regular" aria-hidden="true" />
-          {dict.chat.send}
-        </button>
-      </form>
+              <button
+                type="submit"
+                aria-label={dict.chat.send}
+                className="saans-control inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 bg-[var(--saans-accent)] px-4 text-sm font-semibold text-[var(--saans-accent-fg)]"
+              >
+                <PaperPlaneTilt size={18} weight="regular" aria-hidden="true" />
+                {dict.chat.send}
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
 
       <p className="text-center text-xs text-[var(--saans-text-muted)]">{plan.disclaimer}</p>
 
@@ -640,7 +688,7 @@ export function TodayView({
                       href={cite.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-block rounded-[14px] bg-[var(--saans-teal-50)] px-3 py-1.5 text-xs font-semibold text-[var(--saans-accent)] underline"
+                      className="inline-block rounded-[14px] border border-[var(--saans-border)] bg-[var(--saans-teal-50)] px-3 py-1.5 text-xs font-semibold text-[var(--saans-accent)] underline"
                     >
                       {cite.sourceName} — {cite.section}
                     </a>
