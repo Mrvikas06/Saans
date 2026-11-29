@@ -1,16 +1,15 @@
 import { spawn } from 'node:child_process';
+import { resolve } from 'node:path';
 
-const isWin = process.platform === 'win32';
-const npxCmd = isWin ? 'npx.cmd' : 'npx';
+const tsxCli = resolve(process.cwd(), 'node_modules/tsx/dist/cli.mjs');
+const viteCli = resolve(process.cwd(), 'node_modules/vite/bin/vite.js');
 
-const apiProc = spawn(npxCmd, ['tsx', 'watch', 'src/api/server.ts'], {
+const apiProc = spawn(process.execPath, [tsxCli, 'watch', 'src/api/server.ts'], {
   stdio: 'inherit',
-  shell: isWin,
 });
 
-const viteProc = spawn(npxCmd, ['vite'], {
+const viteProc = spawn(process.execPath, [viteCli], {
   stdio: 'inherit',
-  shell: isWin,
 });
 
 function shutdown(signal) {
