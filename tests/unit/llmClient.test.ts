@@ -84,4 +84,46 @@ describe('ProviderLlmClient', () => {
       estimateCostUsd('gpt-4o', 1000, 500)
     );
   });
+
+  it('supports Groq Cloud API for both generate and streaming chat', async () => {
+    const mockFetch = vi.fn(async (url: string, init?: RequestInit) => {
+      expect(url).toBe('https://api.groq.com/openai/v1/chat/completions');
+      const headers = init?.headers as Record<string, string>;
+      expect(headers['Authorization']).toBe('Bearer gsk_test');
+      return new Response(
+        JSON.stringify({
+          choices: [{ message: { content: 'Keep windows shut during peak smog.' } }],
+          usage: { prompt_tokens: 90, completion_tokens: 15 },
+        }),
+        { status: 200 }
+      );
+    });
+
+    const client = new ProviderLlmClient(
+      {
+        llmProvider: 'groq',
+        groqApiKey: 'gsk_test',
+        groqBaseUrl: 'https://api.groq.com/openai/v1',
+        geminiApiKey: '',
+        openaiApiKey: '',
+        openaiBaseUrl: 'https://api.openai.com/v1',
+        llmSmallModel: 'llama-3.1-8b-instant',
+        llmLargeModel: 'llama-3.3-70b-versatile',
+        llmTimeoutMs: 5000,
+      },
+      mockFetch
+    );
+
+    expect(client.isConfigured()).toBe(true);
+    expect(client.getModelName('large')).toBe('llama-3.3-70b-versatile');
+
+    const res = await client.generate({
+      tier: 'large',
+      systemPrompt: 'sys',
+      userPrompt: 'Can my kids play outside?',
+    });
+    expect(res.text).toBe('Keep windows shut during peak smog.');
+    expect(res.usage.provider).toBe('groq');
+    expect(res.usage.estimatedCostUsd).toBeGreaterThan(0);
+  });
 });

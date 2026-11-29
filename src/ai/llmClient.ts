@@ -33,6 +33,8 @@ const MODEL_RATES_USD_PER_1M: Record<string, { input: number; output: number }> 
   'gemini-2.5-flash': { input: 0.3, output: 2.5 },
   'gpt-4o-mini': { input: 0.15, output: 0.6 },
   'gpt-4o': { input: 2.5, output: 10.0 },
+  'llama-3.1-8b-instant': { input: 0.05, output: 0.08 },
+  'llama-3.3-70b-versatile': { input: 0.59, output: 0.79 },
 };
 
 export function estimateTokenCount(text: string): number {
@@ -65,13 +67,37 @@ export class ProviderLlmClient implements LlmClient {
       | 'llmSmallModel'
       | 'llmLargeModel'
       | 'llmTimeoutMs'
-    >,
+    > &
+      Partial<Pick<AppEnv, 'groqApiKey' | 'groqBaseUrl'>>,
     fetchFn?: FetchLike
   ) {
     this.fetchFn = fetchFn ?? fetch;
   }
 
+  private getOpenAiCompatibleConfig(): {
+    provider: 'groq' | 'openai';
+    apiKey: string;
+    baseUrl: string;
+    label: string;
+  } {
+    if (this.env.llmProvider === 'groq') {
+      return {
+        provider: 'groq',
+        apiKey: this.env.groqApiKey ?? '',
+        baseUrl: this.env.groqBaseUrl ?? 'https://api.groq.com/openai/v1',
+        label: 'Groq',
+      };
+    }
+    return {
+      provider: 'openai',
+      apiKey: this.env.openaiApiKey,
+      baseUrl: this.env.openaiBaseUrl,
+      label: 'OpenAI',
+    };
+  }
+
   isConfigured(): boolean {
+    if (this.env.llmProvider === 'groq') return (this.env.groqApiKey ?? '').length > 0;
     if (this.env.llmProvider === 'gemini') return this.env.geminiApiKey.length > 0;
     if (this.env.llmProvider === 'openai') return this.env.openaiApiKey.length > 0;
     return false;
@@ -146,14 +172,15 @@ export class ProviderLlmClient implements LlmClient {
       return { text, usage };
     }
 
-    // OpenAI-compatible chat completions
-    const url = `${this.env.openaiBaseUrl}/chat/completions`;
+    // OpenAI-compatible chat completions (OpenAI and Groq Cloud)
+    const cfg = this.getOpenAiCompatibleConfig();
+    const url = `${cfg.baseUrl}/chat/completions`;
     const res = await this.fetchFn(url, {
       method: 'POST',
       signal: AbortSignal.timeout(this.env.llmTimeoutMs),
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.env.openaiApiKey}`,
+        Authorization: `Bearer ${cfg.apiKey}`,
       },
       body: JSON.stringify({
         model,
@@ -168,7 +195,7 @@ export class ProviderLlmClient implements LlmClient {
     });
 
     if (!res.ok) {
-      throw new Error(`OpenAI API HTTP ${res.status}`);
+      throw new Error(`${cfg.label} API HTTP ${res.status}`);
     }
 
     const payload = (await res.json()) as {
@@ -177,7 +204,7 @@ export class ProviderLlmClient implements LlmClient {
     };
     const text = payload.choices?.[0]?.message?.content ?? '';
     if (!text) {
-      throw new Error('OpenAI returned empty response');
+      throw new Error(`${cfg.label} returned empty response`);
     }
 
     const inputTokens =
@@ -185,7 +212,7 @@ export class ProviderLlmClient implements LlmClient {
     const outputTokens = payload.usage?.completion_tokens ?? estimateTokenCount(text);
     const latencyMs = Date.now() - startMs;
     const usage: LlmUsageMetrics = {
-      provider: 'openai',
+      provider: cfg.provider,
       model,
       tier: options.tier,
       inputTokens,
@@ -207,14 +234,15 @@ export class ProviderLlmClient implements LlmClient {
     const model = this.getModelName(options.tier);
     const startMs = Date.now();
 
-    if (this.env.llmProvider === 'openai') {
-      const url = `${this.env.openaiBaseUrl}/chat/completions`;
+    if (this.env.llmProvider === 'openai' || this.env.llmProvider === 'groq') {
+      const cfg = this.getOpenAiCompatibleConfig();
+      const url = `${cfg.baseUrl}/chat/completions`;
       const res = await this.fetchFn(url, {
         method: 'POST',
         signal: AbortSignal.timeout(this.env.llmTimeoutMs),
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${this.env.openaiApiKey}`,
+          Authorization: `Bearer ${cfg.apiKey}`,
         },
         body: JSON.stringify({
           model,
@@ -229,7 +257,7 @@ export class ProviderLlmClient implements LlmClient {
       });
 
       if (!res.ok || !res.body) {
-        throw new Error(`OpenAI stream HTTP ${res.status}`);
+        throw new Error(`${cfg.label} stream HTTP ${res.status}`);
       }
 
       const reader = res.body.getReader();
@@ -266,7 +294,7 @@ export class ProviderLlmClient implements LlmClient {
       const inputTokens = estimateTokenCount(options.systemPrompt + options.userPrompt);
       const outputTokens = estimateTokenCount(fullText);
       const usage: LlmUsageMetrics = {
-        provider: 'openai',
+        provider: cfg.provider,
         model,
         tier: options.tier,
         inputTokens,

@@ -16,7 +16,9 @@ const rawEnvSchema = z.object({
   WAQI_API_TOKEN: z.string().trim().optional().default(''),
   AQI_CACHE_TTL_SECONDS: z.coerce.number().int().min(30).max(86400).default(600),
   RAG_CACHE_TTL_SECONDS: z.coerce.number().int().min(30).max(86400).default(1800),
-  LLM_PROVIDER: z.enum(['auto', 'none', 'gemini', 'openai']).default('auto'),
+  LLM_PROVIDER: z.enum(['auto', 'none', 'groq', 'gemini', 'openai']).default('auto'),
+  GROQ_API_KEY: z.string().trim().optional().default(''),
+  GROQ_BASE_URL: z.string().url().default('https://api.groq.com/openai/v1'),
   GEMINI_API_KEY: z.string().trim().optional().default(''),
   OPENAI_API_KEY: z.string().trim().optional().default(''),
   OPENAI_BASE_URL: z.string().url().default('https://api.openai.com/v1'),
@@ -29,7 +31,7 @@ const rawEnvSchema = z.object({
   RATE_LIMIT_CHAT_PER_MIN: z.coerce.number().int().min(1).max(500).default(12),
 });
 
-export type ActiveLlmProvider = 'none' | 'gemini' | 'openai';
+export type ActiveLlmProvider = 'none' | 'groq' | 'gemini' | 'openai';
 
 export interface AppEnv {
   nodeEnv: 'development' | 'production' | 'test';
@@ -40,6 +42,8 @@ export interface AppEnv {
   aqiCacheTtlMs: number;
   ragCacheTtlMs: number;
   llmProvider: ActiveLlmProvider;
+  groqApiKey: string;
+  groqBaseUrl: string;
   geminiApiKey: string;
   openaiApiKey: string;
   openaiBaseUrl: string;
@@ -53,13 +57,16 @@ export interface AppEnv {
 }
 
 function resolveProvider(
-  requested: 'auto' | 'none' | 'gemini' | 'openai',
+  requested: 'auto' | 'none' | 'groq' | 'gemini' | 'openai',
+  groqKey: string,
   geminiKey: string,
   openaiKey: string
 ): ActiveLlmProvider {
   if (requested === 'none') return 'none';
+  if (requested === 'groq') return groqKey ? 'groq' : 'none';
   if (requested === 'gemini') return geminiKey ? 'gemini' : 'none';
   if (requested === 'openai') return openaiKey ? 'openai' : 'none';
+  if (groqKey) return 'groq';
   if (geminiKey) return 'gemini';
   if (openaiKey) return 'openai';
   return 'none';
@@ -81,10 +88,25 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
   }
 
   const data = parsed.data;
-  const provider = resolveProvider(data.LLM_PROVIDER, data.GEMINI_API_KEY, data.OPENAI_API_KEY);
+  const provider = resolveProvider(
+    data.LLM_PROVIDER,
+    data.GROQ_API_KEY,
+    data.GEMINI_API_KEY,
+    data.OPENAI_API_KEY
+  );
 
-  const defaultSmallModel = provider === 'openai' ? 'gpt-4o-mini' : 'gemini-2.5-flash-lite';
-  const defaultLargeModel = provider === 'openai' ? 'gpt-4o' : 'gemini-2.5-flash';
+  const defaultSmallModel =
+    provider === 'groq'
+      ? 'llama-3.1-8b-instant'
+      : provider === 'openai'
+        ? 'gpt-4o-mini'
+        : 'gemini-2.5-flash-lite';
+  const defaultLargeModel =
+    provider === 'groq'
+      ? 'llama-3.3-70b-versatile'
+      : provider === 'openai'
+        ? 'gpt-4o'
+        : 'gemini-2.5-flash';
 
   const clientOrigins = data.CLIENT_ORIGIN.split(',')
     .map((origin) => origin.trim())
@@ -99,6 +121,8 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     aqiCacheTtlMs: data.AQI_CACHE_TTL_SECONDS * 1000,
     ragCacheTtlMs: data.RAG_CACHE_TTL_SECONDS * 1000,
     llmProvider: provider,
+    groqApiKey: data.GROQ_API_KEY,
+    groqBaseUrl: data.GROQ_BASE_URL.replace(/\/+$/, ''),
     geminiApiKey: data.GEMINI_API_KEY,
     openaiApiKey: data.OPENAI_API_KEY,
     openaiBaseUrl: data.OPENAI_BASE_URL.replace(/\/+$/, ''),

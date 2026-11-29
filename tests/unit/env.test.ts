@@ -12,6 +12,14 @@ describe('loadEnv', () => {
     expect(env.clientOrigins).toEqual(['http://localhost:5173', 'http://localhost:3000']);
   });
 
+  it('auto-selects groq when GROQ_API_KEY is configured', () => {
+    const env = loadEnv({ GROQ_API_KEY: 'gsk_test_key' });
+    expect(env.llmProvider).toBe('groq');
+    expect(env.groqBaseUrl).toBe('https://api.groq.com/openai/v1');
+    expect(env.llmSmallModel).toBe('llama-3.1-8b-instant');
+    expect(env.llmLargeModel).toBe('llama-3.3-70b-versatile');
+  });
+
   it('auto-selects gemini when GEMINI_API_KEY is configured', () => {
     const env = loadEnv({ GEMINI_API_KEY: 'test-gemini-key' });
     expect(env.llmProvider).toBe('gemini');
