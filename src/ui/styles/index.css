@@ -11,59 +11,90 @@
   }
 }
 
+/* Clear Dawn (light) & Night Haze (dark) tokens */
 :root {
   color-scheme: light dark;
-  --saans-bg: #f6f8f7;
+  --saans-bg: #f7f5f0;
   --saans-surface: #ffffff;
-  --saans-surface-alt: #eef3f1;
-  --saans-border: #cbd5d1;
-  --saans-text: #10201d;
-  --saans-text-muted: #455954;
-  --saans-accent: #0f5257;
-  --saans-accent-hover: #0a3c40;
+  --saans-surface-alt: #efece5;
+  --saans-border: #e1ddd3;
+  --saans-text: #10201e;
+  --saans-text-secondary: #2f423f;
+  --saans-text-muted: #4b5a57;
+  --saans-accent: #0e6b63;
+  --saans-accent-hover: #138177;
   --saans-accent-fg: #ffffff;
-  --saans-focus: #0b6efd;
+  --saans-teal-100: #d7efeb;
+  --saans-teal-50: #eef8f6;
+  --saans-saffron: #e39b2d;
+  --saans-saffron-fg: #10201e;
+  --saans-focus: #0e6b63;
+  --saans-glass-bg: rgba(255, 255, 255, 0.84);
+  --saans-shadow-card:
+    0 1px 2px rgba(16, 32, 30, 0.05), 0 6px 16px rgba(16, 32, 30, 0.05),
+    0 16px 32px rgba(16, 32, 30, 0.04);
+  --saans-shadow-nested: 0 1px 2px rgba(16, 32, 30, 0.04), 0 4px 10px rgba(16, 32, 30, 0.03);
+  --saans-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --saans-bg: #0c1413;
-    --saans-surface: #14201e;
-    --saans-surface-alt: #1b2a27;
-    --saans-border: #2f4540;
-    --saans-text: #eef4f2;
-    --saans-text-muted: #b3c4bf;
-    --saans-accent: #43b3b9;
-    --saans-accent-hover: #62c7cc;
-    --saans-accent-fg: #061314;
-    --saans-focus: #7cb8ff;
+    --saans-bg: #0c1514;
+    --saans-surface: #13201e;
+    --saans-surface-alt: #1a2b28;
+    --saans-border: #283c38;
+    --saans-text: #e8f0ee;
+    --saans-text-secondary: #c5d6d2;
+    --saans-text-muted: #9fb3af;
+    --saans-accent: #4fd1c0;
+    --saans-accent-hover: #6ee0d1;
+    --saans-accent-fg: #0c1514;
+    --saans-teal-100: #173632;
+    --saans-teal-50: #112825;
+    --saans-saffron: #f2b456;
+    --saans-saffron-fg: #0c1514;
+    --saans-focus: #4fd1c0;
+    --saans-glass-bg: rgba(19, 32, 30, 0.86);
+    --saans-shadow-card:
+      0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.25), 0 18px 36px rgba(0, 0, 0, 0.2);
+    --saans-shadow-nested: 0 1px 3px rgba(0, 0, 0, 0.28);
   }
 }
 
 :root[data-theme='dark'] {
-  --saans-bg: #0c1413;
-  --saans-surface: #14201e;
-  --saans-surface-alt: #1b2a27;
-  --saans-border: #2f4540;
-  --saans-text: #eef4f2;
-  --saans-text-muted: #b3c4bf;
-  --saans-accent: #43b3b9;
-  --saans-accent-hover: #62c7cc;
-  --saans-accent-fg: #061314;
-  --saans-focus: #7cb8ff;
+  --saans-bg: #0c1514;
+  --saans-surface: #13201e;
+  --saans-surface-alt: #1a2b28;
+  --saans-border: #283c38;
+  --saans-text: #e8f0ee;
+  --saans-text-secondary: #c5d6d2;
+  --saans-text-muted: #9fb3af;
+  --saans-accent: #4fd1c0;
+  --saans-accent-hover: #6ee0d1;
+  --saans-accent-fg: #0c1514;
+  --saans-teal-100: #173632;
+  --saans-teal-50: #112825;
+  --saans-saffron: #f2b456;
+  --saans-saffron-fg: #0c1514;
+  --saans-focus: #4fd1c0;
+  --saans-glass-bg: rgba(19, 32, 30, 0.86);
+  --saans-shadow-card:
+    0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.25), 0 18px 36px rgba(0, 0, 0, 0.2);
+  --saans-shadow-nested: 0 1px 3px rgba(0, 0, 0, 0.28);
 }
 
-:root[data-theme='light'] {
-  --saans-bg: #f6f8f7;
-  --saans-surface: #ffffff;
-  --saans-surface-alt: #eef3f1;
-  --saans-border: #cbd5d1;
-  --saans-text: #10201d;
-  --saans-text-muted: #455954;
-  --saans-accent: #0f5257;
-  --saans-accent-hover: #0a3c40;
-  --saans-accent-fg: #ffffff;
-  --saans-focus: #0b6efd;
+html {
+  font-size: 16px;
+}
+
+:root[data-text-scale='130'] {
+  font-size: 130%;
+}
+:root[data-text-scale='165'] {
+  font-size: 165%;
+}
+:root[data-text-scale='200'] {
+  font-size: 200%;
 }
 
 body {
@@ -71,14 +102,29 @@ body {
   background-color: var(--saans-bg);
   color: var(--saans-text);
   font-family:
+    'Figtree Variable',
+    'Figtree',
+    'Noto Sans Devanagari',
     system-ui,
     -apple-system,
-    'Segoe UI',
-    Roboto,
-    'Noto Sans Devanagari',
     sans-serif;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  text-wrap: pretty;
+}
+
+html[lang='hi'] body {
+  line-height: 1.7;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family:
+    'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Noto Sans Devanagari', system-ui,
+    sans-serif;
+  text-wrap: balance;
 }
 
 *:focus-visible {
@@ -90,12 +136,12 @@ body {
   position: absolute;
   left: -9999px;
   top: 0;
-  z-index: 50;
-  padding: 0.75rem 1rem;
+  z-index: 60;
+  padding: 0.75rem 1.25rem;
   background-color: var(--saans-accent);
   color: var(--saans-accent-fg);
-  font-weight: 600;
-  border-radius: 0.375rem;
+  font-weight: 700;
+  border-radius: 14px;
 }
 
 .skip-link:focus {
@@ -103,7 +149,69 @@ body {
   top: 0.75rem;
 }
 
+/* Concentric radii & shadow surfaces */
+.saans-card {
+  background-color: var(--saans-surface);
+  border-radius: 28px;
+  box-shadow: var(--saans-shadow-card);
+}
+
+.saans-card-nested {
+  background-color: var(--saans-surface-alt);
+  border-radius: 16px;
+  box-shadow: var(--saans-shadow-nested);
+}
+
+.saans-control {
+  border-radius: 14px;
+  transition:
+    transform 150ms var(--saans-ease),
+    background-color 150ms var(--saans-ease);
+}
+
+.saans-control:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Frosted glass navigation surface with reduced-transparency fallback */
+.saans-glass-nav {
+  background-color: var(--saans-glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .saans-glass-nav {
+    background-color: var(--saans-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .saans-haze-wash {
+    background-image: none !important;
+  }
+}
+
+/* Signature 6-second breathing ring on Today AQI hero only */
+@keyframes saans-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(14, 107, 99, 0.14);
+  }
+  50% {
+    transform: scale(1.02);
+    box-shadow: 0 0 0 12px rgba(14, 107, 99, 0.03);
+  }
+}
+
+.saans-breathing-ring {
+  animation: saans-breathe 6s var(--saans-ease) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .saans-breathing-ring {
+    animation: none !important;
+  }
   *,
   *::before,
   *::after {
@@ -114,113 +222,146 @@ body {
   }
 }
 
-/* Text scaling presets up to 200% without inline styles */
-:root[data-text-scale='130'] {
-  font-size: 130%;
-}
-:root[data-text-scale='165'] {
-  font-size: 165%;
-}
-:root[data-text-scale='200'] {
-  font-size: 200%;
-}
-
-/* WCAG AA (>=4.5:1) high-contrast AQI band badges in light & dark mode */
-.aqi-band-badge {
-  border-width: 1px;
-  border-style: solid;
-}
+/* Clear Dawn CPCB AQI tints, text, stripes & top haze wash */
 .aqi-band-badge[data-aqi-band='good'] {
-  background-color: #e6f4ea;
-  color: #135e29;
-  border-color: #5cb076;
+  background-color: #ddf3e4;
+  color: #14532d;
+  border: 1px solid #278a4f;
 }
 .aqi-band-badge[data-aqi-band='satisfactory'] {
-  background-color: #eef6e6;
-  color: #2f5711;
-  border-color: #7ea84d;
+  background-color: #ecf4cc;
+  color: #3b4a0e;
+  border: 1px solid #6f8f0e;
 }
 .aqi-band-badge[data-aqi-band='moderate'] {
-  background-color: #fef7e0;
-  color: #6b4700;
-  border-color: #c89622;
+  background-color: #fbefc2;
+  color: #6b4a00;
+  border: 1px solid #a87a00;
 }
 .aqi-band-badge[data-aqi-band='poor'] {
-  background-color: #fdece2;
-  color: #8a3407;
-  border-color: #d4723c;
+  background-color: #fcddba;
+  color: #7a3a00;
+  border: 1px solid #c25e0a;
 }
 .aqi-band-badge[data-aqi-band='very_poor'] {
-  background-color: #fce8e8;
-  color: #8f1717;
-  border-color: #d45b5b;
+  background-color: #f9c9c0;
+  color: #8a1f13;
+  border: 1px solid #d9482f;
 }
 .aqi-band-badge[data-aqi-band='severe'] {
-  background-color: #f5e6ef;
-  color: #6e1038;
-  border-color: #bd4c7b;
+  background-color: #e8cbd6;
+  color: #5e0f33;
+  border: 1px solid #8e1b4b;
+}
+
+.saans-aqi-stripe {
+  border-left-width: 6px;
+  border-left-style: solid;
+}
+.saans-aqi-stripe[data-aqi-band='good'] {
+  border-left-color: #278a4f;
+}
+.saans-aqi-stripe[data-aqi-band='satisfactory'] {
+  border-left-color: #6f8f0e;
+}
+.saans-aqi-stripe[data-aqi-band='moderate'] {
+  border-left-color: #a87a00;
+}
+.saans-aqi-stripe[data-aqi-band='poor'] {
+  border-left-color: #c25e0a;
+}
+.saans-aqi-stripe[data-aqi-band='very_poor'] {
+  border-left-color: #d9482f;
+}
+.saans-aqi-stripe[data-aqi-band='severe'] {
+  border-left-color: #8e1b4b;
+}
+
+.saans-haze-wash[data-aqi-band='good'] {
+  background-image: linear-gradient(180deg, rgba(221, 243, 228, 0.58) 0%, transparent 100%);
+}
+.saans-haze-wash[data-aqi-band='satisfactory'] {
+  background-image: linear-gradient(180deg, rgba(236, 244, 204, 0.58) 0%, transparent 100%);
+}
+.saans-haze-wash[data-aqi-band='moderate'] {
+  background-image: linear-gradient(180deg, rgba(251, 239, 194, 0.58) 0%, transparent 100%);
+}
+.saans-haze-wash[data-aqi-band='poor'] {
+  background-image: linear-gradient(180deg, rgba(252, 221, 186, 0.58) 0%, transparent 100%);
+}
+.saans-haze-wash[data-aqi-band='very_poor'] {
+  background-image: linear-gradient(180deg, rgba(249, 201, 192, 0.55) 0%, transparent 100%);
+}
+.saans-haze-wash[data-aqi-band='severe'] {
+  background-image: linear-gradient(180deg, rgba(232, 203, 214, 0.55) 0%, transparent 100%);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .aqi-band-badge[data-aqi-band='good'] {
-    background-color: #123320;
-    color: #9ce2b3;
-    border-color: #368a55;
+    background-color: rgba(39, 138, 79, 0.22);
+    color: #a7ecc0;
+    border-color: #4fd182;
   }
   :root:not([data-theme='light']) .aqi-band-badge[data-aqi-band='satisfactory'] {
-    background-color: #1d2f11;
-    color: #c5e699;
-    border-color: #5b8a2f;
+    background-color: rgba(111, 143, 14, 0.22);
+    color: #d6ec92;
+    border-color: #a3c936;
   }
   :root:not([data-theme='light']) .aqi-band-badge[data-aqi-band='moderate'] {
-    background-color: #332506;
-    color: #ffd978;
-    border-color: #9c7112;
+    background-color: rgba(168, 122, 0, 0.22);
+    color: #f9dc82;
+    border-color: #e5ae24;
   }
   :root:not([data-theme='light']) .aqi-band-badge[data-aqi-band='poor'] {
-    background-color: #3a1a0a;
-    color: #ffb994;
-    border-color: #a84f22;
+    background-color: rgba(194, 94, 10, 0.22);
+    color: #fbc28d;
+    border-color: #ec8a3e;
   }
   :root:not([data-theme='light']) .aqi-band-badge[data-aqi-band='very_poor'] {
-    background-color: #3c1111;
-    color: #ffa6a6;
-    border-color: #ab3d3d;
+    background-color: rgba(217, 72, 47, 0.22);
+    color: #fbb0a3;
+    border-color: #f0755f;
   }
   :root:not([data-theme='light']) .aqi-band-badge[data-aqi-band='severe'] {
-    background-color: #380d22;
-    color: #ff9ec8;
-    border-color: #9e3866;
+    background-color: rgba(142, 27, 75, 0.25);
+    color: #f3b4cd;
+    border-color: #da5b90;
+  }
+  :root:not([data-theme='light']) .saans-haze-wash {
+    background-image: linear-gradient(180deg, rgba(79, 209, 192, 0.08) 0%, transparent 100%);
   }
 }
 
 :root[data-theme='dark'] .aqi-band-badge[data-aqi-band='good'] {
-  background-color: #123320;
-  color: #9ce2b3;
-  border-color: #368a55;
+  background-color: rgba(39, 138, 79, 0.22);
+  color: #a7ecc0;
+  border-color: #4fd182;
 }
 :root[data-theme='dark'] .aqi-band-badge[data-aqi-band='satisfactory'] {
-  background-color: #1d2f11;
-  color: #c5e699;
-  border-color: #5b8a2f;
+  background-color: rgba(111, 143, 14, 0.22);
+  color: #d6ec92;
+  border-color: #a3c936;
 }
 :root[data-theme='dark'] .aqi-band-badge[data-aqi-band='moderate'] {
-  background-color: #332506;
-  color: #ffd978;
-  border-color: #9c7112;
+  background-color: rgba(168, 122, 0, 0.22);
+  color: #f9dc82;
+  border-color: #e5ae24;
 }
 :root[data-theme='dark'] .aqi-band-badge[data-aqi-band='poor'] {
-  background-color: #3a1a0a;
-  color: #ffb994;
-  border-color: #a84f22;
+  background-color: rgba(194, 94, 10, 0.22);
+  color: #fbc28d;
+  border-color: #ec8a3e;
 }
 :root[data-theme='dark'] .aqi-band-badge[data-aqi-band='very_poor'] {
-  background-color: #3c1111;
-  color: #ffa6a6;
-  border-color: #ab3d3d;
+  background-color: rgba(217, 72, 47, 0.22);
+  color: #fbb0a3;
+  border-color: #f0755f;
 }
 :root[data-theme='dark'] .aqi-band-badge[data-aqi-band='severe'] {
-  background-color: #380d22;
-  color: #ff9ec8;
-  border-color: #9e3866;
+  background-color: rgba(142, 27, 75, 0.25);
+  color: #f3b4cd;
+  border-color: #da5b90;
+}
+:root[data-theme='dark'] .saans-haze-wash {
+  background-image: linear-gradient(180deg, rgba(79, 209, 192, 0.08) 0%, transparent 100%);
 }
