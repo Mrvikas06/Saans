@@ -1,5 +1,10 @@
 # Saans (साँस) — GenAI Urban Air Quality Assistant
 
+[![CI](https://github.com/Mrvikas06/Saans/actions/workflows/ci.yml/badge.svg)](https://github.com/Mrvikas06/Saans/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-92.47%25-brightgreen)](https://github.com/Mrvikas06/Saans/actions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
+[![PWA](https://img.shields.io/badge/PWA-ready-blueviolet)](https://web.dev/progressive-web-apps/)
+
 **Saans** is a calm, bilingual (English + Hindi), offline-tolerant air quality assistant built for families and communities facing severe winter smog. Every recommendation pairs **deterministic impact math** (PM2.5 inhalation avoided, CO2e/PM emissions cut, INR/time delta) with **grounded WHO, CPCB, CAQM GRAP, and US EPA explanations**.
 
 > **Non-medical disclaimer:** Saans provides environmental exposure guidance grounded in public health guidelines (WHO, CPCB, EPA). It does **not** diagnose conditions, recommend medications or inhaler dosages, or substitute for clinical care.
@@ -160,8 +165,117 @@ with $\text{ACH}_{\text{target}} = 5$ above AQI 300, $4$ for AQI 151–300, and 
 
 ---
 
+## Project Structure
+
+```
+saans/
+├── public/              # Static assets (SW, favicons, PWA manifest)
+├── docs/
+│   ├── adr/             # 5 Architecture Decision Records
+│   ├── DEMO_SCRIPT.md   # 3-minute walkthrough script
+│   └── JUDGING_MAP.md   # Criterion → code traceability map
+├── scripts/             # Build helpers (dev.mjs, build-server.mjs)
+├── src/
+│   ├── ai/              # LLM client, RAG retriever, pipelines, validator, sanitizer
+│   ├── api/             # Hono app, middleware (CSP/rate-limit), route handlers
+│   ├── data/            # KB chunks (WHO/CPCB/GRAP/EPA) + emission factors + cities
+│   ├── domain/          # AQI/GRAP/CADR/Impact/Rule engine + Zod schemas + env loader
+│   ├── services/        # TTL cache, in-flight deduper, AQI adapters, budget tracker
+│   └── ui/
+│       ├── components/  # All React views + AppShell + Primitives + Icons
+│       ├── hooks/       # useSpeech (voice input + TTS)
+│       ├── i18n/        # EN + HI translation dicts + useTranslation hook
+│       ├── storage/     # offlineCache (localStorage plan bundle + UiPrefs)
+│       ├── styles/      # index.css — full Clear Dawn design system CSS vars
+│       ├── tokens/      # clearDawn.ts — typed design token constants
+│       ├── App.tsx      # Root component, routing, state orchestration
+│       └── main.tsx     # Vite entry point
+└── tests/
+    ├── e2e/             # Playwright user flow + axe WCAG 2.2 AA
+    ├── eval/            # 36-case AI evaluation harness
+    ├── integration/     # API route tests (mocked AQI + LLM)
+    └── unit/            # Domain logic, impact math, rule engine, i18n, offline cache
+```
+
+---
+
 ## Documentation Index
 
-- Architecture Decision Records: [docs/adr/](docs/adr/001-deterministic-impact-engine.md)
-- 3-Minute Demo Script: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
-- Criterion-to-Code Judging Map: [docs/JUDGING_MAP.md](docs/JUDGING_MAP.md)
+| Document                                                                                       | Purpose                                                           |
+| :--------------------------------------------------------------------------------------------- | :---------------------------------------------------------------- |
+| [ADR 001 — Deterministic Impact Engine](docs/adr/001-deterministic-impact-engine.md)           | Why the LLM never invents numbers; EPA/CEA formula derivations    |
+| [ADR 002 — Multi-Provider AQI Fallback](docs/adr/002-multi-provider-aqi-fallback.md)           | Open-Meteo → WAQI → stale cache → seasonal baseline cascade       |
+| [ADR 003 — RAG Safety and Template Fallback](docs/adr/003-rag-safety-and-template-fallback.md) | Prompt-injection defenses, KB isolation, zero-key degradation     |
+| [ADR 004 — Privacy, Offline, and Strict CSP](docs/adr/004-privacy-offline-and-strict-csp.md)   | Coarse-coord rounding, localStorage-only PII, CSP `self` policy   |
+| [ADR 005 — PWA Offline and Service Worker](docs/adr/005-pwa-offline-and-service-worker.md)     | Cache-first shell, localStorage plan bundle, staleness thresholds |
+| [3-Minute Demo Script](docs/DEMO_SCRIPT.md)                                                    | Walkthrough for recording/live demos                              |
+| [Criterion-to-Code Judging Map](docs/JUDGING_MAP.md)                                           | Requirement → exact file + line traceability                      |
+
+---
+
+## Deployment
+
+### Self-Hosted (Node.js)
+
+```bash
+npm ci --omit=dev
+npm run build
+PORT=3000 NODE_ENV=production node dist/server/server.mjs
+```
+
+The server serves both the API (`/api/*`) and the pre-built React client from `dist/client`. No separate static hosting needed.
+
+### Docker (single-stage)
+
+```dockerfile
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:22-alpine
+WORKDIR /app
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/package*.json ./
+RUN npm ci --omit=dev
+ENV NODE_ENV=production PORT=3000
+EXPOSE 3000
+CMD ["node", "dist/server/server.mjs"]
+```
+
+### Environment Checklist (Production)
+
+- [ ] Copy `.env.example` → `.env`; never commit `.env`
+- [ ] Set `CLIENT_ORIGIN` to your production domain(s) (comma-separated)
+- [ ] Set `NODE_ENV=production`
+- [ ] Optionally set `GEMINI_API_KEY` or `OPENAI_API_KEY` for LLM-powered responses (app works without them)
+- [ ] Set `WAQI_API_TOKEN` for more precise city-level AQI (open-meteo works without it)
+- [ ] Set `DAILY_USER_BUDGET_USD` and `DAILY_USER_MAX_REQUESTS` appropriate for your usage
+- [ ] Run `npm audit --audit-level=high` before deploying; zero high/critical vulnerabilities expected
+
+---
+
+## Contributing
+
+1. **Fork** the repo and create a feature branch from `main`
+2. Run `npm install` and `npm run dev` to start the local dev server
+3. Write or update tests in `tests/unit/`, `tests/integration/`, or `tests/e2e/`
+4. Ensure `npm run lint`, `npm run typecheck`, `npm run test:coverage`, and `npm run test:e2e` all pass
+5. Open a pull request — the CI pipeline runs all checks automatically
+
+**Code style:** TypeScript strict mode, ESLint (`typescript-eslint` + `jsx-a11y`), Prettier. Pre-commit hooks enforce formatting automatically via `simple-git-hooks` + `lint-staged`.
+
+**Non-negotiables for all PRs:**
+
+- No diagnosis, medication, or clinical advice — escalate to emergency services only
+- No external CDN links (strict CSP `self`)
+- Every new recommendation must have a cited source and deterministic impact math
+- WCAG 2.2 AA accessibility on all UI changes (axe-core E2E must stay green)
+
+---
+
+## License
+
+MIT © 2026 Saans Contributors
