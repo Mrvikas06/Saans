@@ -12,6 +12,7 @@ import {
   List,
   MapPin,
   Moon,
+  SaansLogo,
   ShieldCheck,
   Sun,
   UserCircle,
@@ -106,9 +107,7 @@ export function AppShell({
             }`}
           >
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]">
-                <ShieldCheck size={20} weight="regular" aria-hidden="true" />
-              </span>
+              <SaansLogo size={36} />
               {railExpanded && (
                 <span className="font-display truncate text-lg font-bold tracking-tight">
                   {dict.appName}
@@ -168,9 +167,7 @@ export function AppShell({
               <div
                 className={`flex items-center gap-2 ${hasProfile ? 'lg:hidden' : 'inline-flex'}`}
               >
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]">
-                  <ShieldCheck size={18} weight="regular" aria-hidden="true" />
-                </span>
+                <SaansLogo size={32} />
                 <span className="font-display text-lg font-bold tracking-tight">
                   {dict.appName}
                 </span>

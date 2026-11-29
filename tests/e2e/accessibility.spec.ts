@@ -10,6 +10,11 @@ test.describe('Clear Dawn WCAG 2.2 AA accessibility suite', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
 
+    const favRes = await page.request.get('/favicon.svg');
+    expect(favRes.status()).toBe(200);
+    const manifestRes = await page.request.get('/manifest.webmanifest');
+    expect(manifestRes.status()).toBe(200);
+
     // Landing page
     await expect(page.getByRole('heading', { name: /Smog is not your fault/i })).toBeVisible();
     const landingRes = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();

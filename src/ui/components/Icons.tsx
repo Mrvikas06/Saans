@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { ArrowsLeftRight } from '@phosphor-icons/react/dist/icons/ArrowsLeftRight';
 import { BookOpen } from '@phosphor-icons/react/dist/icons/BookOpen';
 import { CaretDown } from '@phosphor-icons/react/dist/icons/CaretDown';
@@ -149,6 +150,64 @@ export function SpeakerIcon({ className = '' }: { className?: string }) {
 
 export function PinIcon({ className = '' }: { className?: string }) {
   return <MapPin size={20} weight="regular" className={className} aria-hidden="true" />;
+}
+
+/** Particular bespoke Saans emblem (Clear Dawn breath waves + sunrise orb). */
+export function SaansLogo({
+  size = 36,
+  className = 'shrink-0',
+}: {
+  size?: number;
+  className?: string;
+}) {
+  const gradId = useId();
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <defs>
+        <linearGradient id={gradId} x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#138177" />
+          <stop offset="100%" stopColor="#0B534D" />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="60" height="60" rx="16" fill={`url(#${gradId})`} />
+      <rect
+        x="3"
+        y="3"
+        width="58"
+        height="58"
+        rx="15"
+        stroke="#4FD1C0"
+        strokeOpacity="0.35"
+        strokeWidth="2"
+      />
+      <circle cx="45.5" cy="18.5" r="5.5" fill="#F2B456" />
+      <path
+        d="M14 29.5 C21.5 29.5, 25 22, 35.5 22"
+        stroke="#D7EFEB"
+        strokeWidth="4.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M13 40 C22.5 40, 27 31, 39 31 C45 31, 48.5 33.5, 51 36.5"
+        stroke="#FFFFFF"
+        strokeWidth="4.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M19 48.5 C27.5 48.5, 35 44, 47.5 44"
+        stroke="#9FE3D8"
+        strokeWidth="3.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
 }
 
 /** Lightweight decorative vector skyline fading through winter haze ribbons (<2 KB). */

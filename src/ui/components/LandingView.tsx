@@ -12,7 +12,7 @@ import {
   House,
   LandingBentoIcon,
   Moon,
-  ShieldCheck,
+  SaansLogo,
   Sun,
   UsersThree,
 } from './Icons';
@@ -102,9 +102,7 @@ export function LandingView({
       <header className="saans-glass-nav sticky top-0 z-30 border-b border-[var(--saans-border)]">
         <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]">
-              <ShieldCheck size={20} weight="regular" aria-hidden="true" />
-            </span>
+            <SaansLogo size={36} />
             <span className="font-display text-xl font-bold tracking-tight">{dict.appName}</span>
           </div>
 
@@ -407,8 +405,11 @@ export function LandingView({
         </section>
 
         <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--saans-border)] py-6 text-sm text-[var(--saans-text-muted)]">
-          <span>
-            {dict.appName} · {dict.landing.disclaimerLine}
+          <span className="inline-flex items-center gap-2">
+            <SaansLogo size={24} />
+            <span>
+              {dict.appName} · {dict.landing.disclaimerLine}
+            </span>
           </span>
           <div className="flex flex-wrap items-center gap-3">
             <button
