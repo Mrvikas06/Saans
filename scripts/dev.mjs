@@ -4,13 +4,17 @@ import { resolve } from 'node:path';
 const tsxCli = resolve(process.cwd(), 'node_modules/tsx/dist/cli.mjs');
 const viteCli = resolve(process.cwd(), 'node_modules/vite/bin/vite.js');
 
-const apiProc = spawn(process.execPath, [tsxCli, 'watch', 'src/api/server.ts'], {
-  stdio: 'inherit',
-});
+function startProcess(args) {
+  const child = spawn(process.execPath, args, {
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  child.stdout?.pipe(process.stdout);
+  child.stderr?.pipe(process.stderr);
+  return child;
+}
 
-const viteProc = spawn(process.execPath, [viteCli], {
-  stdio: 'inherit',
-});
+const apiProc = startProcess([tsxCli, 'watch', 'src/api/server.ts']);
+const viteProc = startProcess([viteCli]);
 
 function shutdown(signal) {
   apiProc.kill(signal);
