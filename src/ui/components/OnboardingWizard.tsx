@@ -18,7 +18,7 @@ import {
   type PurifierStatus,
 } from '../../domain/schemas';
 import type { TranslationDict } from '../i18n/types';
-import { PinIcon } from './Icons';
+import { Check, MapPin, UsersThree } from './Icons';
 
 interface OnboardingWizardProps {
   dict: TranslationDict;
@@ -44,6 +44,7 @@ export function OnboardingWizard({
     countryCode: 'IN',
   };
 
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [citySearch, setCitySearch] = useState('');
   const [location, setLocation] = useState<CoarseLocation>(defaultLoc);
   const [gpsStatus, setGpsStatus] = useState<'idle' | 'loading' | 'error'>('idle');
@@ -97,18 +98,14 @@ export function OnboardingWizard({
         });
         setGpsStatus('idle');
       },
-      () => {
-        setGpsStatus('error');
-      },
+      () => setGpsStatus('error'),
       { enableHighAccuracy: false, timeout: 6000, maximumAge: 300_000 }
     );
   }
 
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
+  function submitProfile(skipConsentFallback = false) {
     setErrorMsg('');
-
-    if (!consentAccepted) {
+    if (!consentAccepted && !skipConsentFallback) {
       setErrorMsg(dict.onboarding.consentRequiredError);
       return;
     }
@@ -141,325 +138,454 @@ export function OnboardingWizard({
     onComplete(parsed.data);
   }
 
+  function handleFormSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (step < 4) {
+      setStep((s) => (s + 1) as 1 | 2 | 3 | 4);
+      return;
+    }
+    submitProfile(false);
+  }
+
+  const stepTitles = [
+    dict.onboarding.stepLocation,
+    dict.onboarding.stepHousehold,
+    dict.onboarding.stepRoutine,
+    dict.onboarding.stepEquipment,
+  ];
+  const familySensitiveActive = children > 0 || elderly > 0 || sensitive;
+
   return (
-    <section
-      aria-labelledby="onboarding-title"
-      className="mx-auto max-w-2xl rounded-2xl border border-[var(--saans-border)] bg-[var(--saans-surface)] p-5 shadow-sm sm:p-7"
-    >
-      <h1 id="onboarding-title" className="text-2xl font-bold tracking-tight">
-        {dict.onboarding.heading}
-      </h1>
-      <p className="mt-1.5 text-sm text-[var(--saans-text-muted)]">{dict.onboarding.subheading}</p>
-
-      <form onSubmit={handleSubmit} className="mt-6 space-y-6" noValidate>
-        <fieldset className="space-y-3">
-          <legend className="text-base font-semibold">{dict.onboarding.stepLocation}</legend>
-
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <button
-              type="button"
-              onClick={handleUseGps}
-              disabled={gpsStatus === 'loading'}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[var(--saans-border)] bg-[var(--saans-surface-alt)] px-4 py-2 text-sm font-medium hover:opacity-90"
-            >
-              <PinIcon className="h-4 w-4" />
-              {gpsStatus === 'loading' ? dict.onboarding.gpsLoading : dict.onboarding.useGps}
-            </button>
-
-            <div className="flex-1">
-              <label htmlFor="city-search" className="sr-only">
-                {dict.onboarding.searchCity}
-              </label>
-              <input
-                id="city-search"
-                type="search"
-                value={citySearch}
-                onChange={(e) => setCitySearch(e.target.value)}
-                placeholder={dict.onboarding.searchCity}
-                className="min-h-[44px] w-full rounded-lg border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 py-2 text-sm"
+    <div className="mx-auto grid max-w-[1040px] gap-6 lg:grid-cols-12">
+      <section aria-labelledby="onboarding-title" className="saans-card p-6 sm:p-8 lg:col-span-7">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-sm font-semibold text-[var(--saans-accent)]">
+            {dict.onboarding.stepOf} {step} / 4
+          </span>
+          <div className="flex gap-1.5" aria-hidden="true">
+            {[1, 2, 3, 4].map((dot) => (
+              <span
+                key={dot}
+                className={`h-2.5 rounded-full ${
+                  dot === step
+                    ? 'w-7 bg-[var(--saans-accent)]'
+                    : dot < step
+                      ? 'w-2.5 bg-[var(--saans-accent)]/60'
+                      : 'w-2.5 bg-[var(--saans-border)]'
+                }`}
               />
-            </div>
+            ))}
           </div>
+        </div>
 
-          {gpsStatus === 'error' && (
-            <p role="status" className="text-sm text-[var(--saans-text-muted)]">
-              {dict.onboarding.gpsError}
-            </p>
+        <h1 id="onboarding-title" className="mt-3 text-2xl font-bold sm:text-3xl">
+          {stepTitles[step - 1]}
+        </h1>
+        <p className="mt-1 text-sm text-[var(--saans-text-muted)]">{dict.onboarding.subheading}</p>
+
+        <form onSubmit={handleFormSubmit} className="mt-6 space-y-5" noValidate>
+          {step === 1 && (
+            <div className="space-y-4">
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={handleUseGps}
+                  disabled={gpsStatus === 'loading'}
+                  className="saans-control inline-flex min-h-[44px] items-center justify-center gap-2 bg-[var(--saans-surface-alt)] px-4 text-sm font-semibold"
+                >
+                  <MapPin size={20} weight="regular" aria-hidden="true" />
+                  {gpsStatus === 'loading' ? dict.onboarding.gpsLoading : dict.onboarding.useGps}
+                </button>
+
+                <div className="flex-1">
+                  <label htmlFor="city-search" className="sr-only">
+                    {dict.onboarding.searchCity}
+                  </label>
+                  <input
+                    id="city-search"
+                    type="search"
+                    value={citySearch}
+                    onChange={(e) => setCitySearch(e.target.value)}
+                    placeholder={dict.onboarding.searchCity}
+                    className="saans-control min-h-[44px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3.5 text-base"
+                  />
+                </div>
+              </div>
+
+              {gpsStatus === 'error' && (
+                <p role="status" className="text-sm text-[var(--saans-text-muted)]">
+                  {dict.onboarding.gpsError}
+                </p>
+              )}
+
+              <div
+                className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                role="group"
+                aria-label={dict.onboarding.stepLocation}
+              >
+                {filteredPresets.map((preset) => {
+                  const selected = location.cityId === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setLocation(cityPresetToCoarseLocation(preset))}
+                      className={`saans-control min-h-[48px] px-3.5 py-2.5 text-left text-sm ${
+                        selected
+                          ? 'bg-[var(--saans-accent)] text-[var(--saans-accent-fg)] font-semibold'
+                          : 'bg-[var(--saans-surface-alt)] hover:opacity-90'
+                      }`}
+                    >
+                      <div>
+                        {preset.cityName} — {preset.wardName}
+                      </div>
+                      <div className="text-xs opacity-80">{preset.stateOrRegion}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           )}
 
-          <div
-            className="grid grid-cols-1 gap-2 sm:grid-cols-2"
-            role="group"
-            aria-label={dict.onboarding.stepLocation}
-          >
-            {filteredPresets.map((preset) => {
-              const selected = location.cityId === preset.id;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setLocation(cityPresetToCoarseLocation(preset))}
-                  className={`min-h-[44px] rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
-                    selected
-                      ? 'border-[var(--saans-accent)] bg-[var(--saans-accent)] text-[var(--saans-accent-fg)] font-semibold'
-                      : 'border-[var(--saans-border)] bg-[var(--saans-bg)] hover:bg-[var(--saans-surface-alt)]'
-                  }`}
+          {step === 2 && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label htmlFor="adults-input" className="block text-sm font-medium">
+                    {dict.onboarding.adults}
+                  </label>
+                  <input
+                    id="adults-input"
+                    type="number"
+                    min={0}
+                    max={20}
+                    value={adults}
+                    onChange={(e) => setAdults(Math.max(0, Number(e.target.value) || 0))}
+                    className="saans-control mt-1 min-h-[48px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-base tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="children-input" className="block text-sm font-medium">
+                    {dict.onboarding.children}
+                  </label>
+                  <input
+                    id="children-input"
+                    type="number"
+                    min={0}
+                    max={15}
+                    value={children}
+                    onChange={(e) => setChildren(Math.max(0, Number(e.target.value) || 0))}
+                    className="saans-control mt-1 min-h-[48px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-base tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="elderly-input" className="block text-sm font-medium">
+                    {dict.onboarding.elderly}
+                  </label>
+                  <input
+                    id="elderly-input"
+                    type="number"
+                    min={0}
+                    max={15}
+                    value={elderly}
+                    onChange={(e) => setElderly(Math.max(0, Number(e.target.value) || 0))}
+                    className="saans-control mt-1 min-h-[48px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-base tabular-nums"
+                  />
+                </div>
+              </div>
+
+              <label className="saans-card-nested flex min-h-[52px] cursor-pointer items-center gap-3 px-4 py-3">
+                <input
+                  type="checkbox"
+                  checked={sensitive}
+                  onChange={(e) => setSensitive(e.target.checked)}
+                  className="h-5 w-5 accent-[var(--saans-accent)]"
+                />
+                <span className="text-sm font-medium">{dict.onboarding.sensitiveToggle}</span>
+              </label>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="space-y-4">
+              <div>
+                <p className="text-sm font-semibold">{dict.onboarding.commuteMode}</p>
+                <div
+                  className="mt-2 flex flex-wrap gap-2"
+                  role="group"
+                  aria-label={dict.onboarding.commuteMode}
                 >
-                  <div>
-                    {preset.cityName} — {preset.wardName}
-                  </div>
-                  <div className="text-xs opacity-85">{preset.stateOrRegion}</div>
+                  {Object.entries(dict.options.commute).map(([val, label]) => (
+                    <button
+                      key={val}
+                      type="button"
+                      aria-pressed={commuteMode === val}
+                      onClick={() => setCommuteMode(val as CommuteMode)}
+                      className={`min-h-[44px] rounded-full px-3.5 py-1.5 text-sm font-medium ${
+                        commuteMode === val
+                          ? 'bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]'
+                          : 'bg-[var(--saans-surface-alt)]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-sm font-semibold">{dict.onboarding.cookingFuel}</p>
+                <div
+                  className="mt-2 flex flex-wrap gap-2"
+                  role="group"
+                  aria-label={dict.onboarding.cookingFuel}
+                >
+                  {Object.entries(dict.options.cooking).map(([val, label]) => (
+                    <button
+                      key={val}
+                      type="button"
+                      aria-pressed={cookingFuel === val}
+                      onClick={() => setCookingFuel(val as CookingFuel)}
+                      className={`min-h-[44px] rounded-full px-3.5 py-1.5 text-sm font-medium ${
+                        cookingFuel === val
+                          ? 'bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]'
+                          : 'bg-[var(--saans-surface-alt)]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="home-type" className="block text-sm font-medium">
+                    {dict.onboarding.homeType}
+                  </label>
+                  <select
+                    id="home-type"
+                    value={homeType}
+                    onChange={(e) => setHomeType(e.target.value as HomeType)}
+                    className="saans-control mt-1 min-h-[44px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-sm"
+                  >
+                    {Object.entries(dict.options.home).map(([val, label]) => (
+                      <option key={val} value={val}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="commute-mins" className="block text-sm font-medium">
+                    {dict.onboarding.commuteMinutes}
+                  </label>
+                  <input
+                    id="commute-mins"
+                    type="number"
+                    min={0}
+                    max={180}
+                    value={commuteMinutes}
+                    onChange={(e) => setCommuteMinutes(Math.max(0, Number(e.target.value) || 0))}
+                    className="saans-control mt-1 min-h-[44px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-sm tabular-nums"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="space-y-4">
+              <div>
+                <p className="text-sm font-semibold">{dict.onboarding.purifierStatus}</p>
+                <div
+                  className="mt-2 flex flex-wrap gap-2"
+                  role="group"
+                  aria-label={dict.onboarding.purifierStatus}
+                >
+                  {Object.entries(dict.options.purifier).map(([val, label]) => (
+                    <button
+                      key={val}
+                      type="button"
+                      aria-pressed={purifierStatus === val}
+                      onClick={() => setPurifierStatus(val as PurifierStatus)}
+                      className={`min-h-[44px] rounded-full px-3.5 py-1.5 text-sm font-medium ${
+                        purifierStatus === val
+                          ? 'bg-[var(--saans-accent)] text-[var(--saans-accent-fg)]'
+                          : 'bg-[var(--saans-surface-alt)]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="heating-mode" className="block text-sm font-medium">
+                    {dict.onboarding.heatingMode}
+                  </label>
+                  <select
+                    id="heating-mode"
+                    value={heatingMode}
+                    onChange={(e) => setHeatingMode(e.target.value as HeatingMode)}
+                    className="saans-control mt-1 min-h-[44px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-sm"
+                  >
+                    {Object.entries(dict.options.heating).map(([val, label]) => (
+                      <option key={val} value={val}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="budget-tier" className="block text-sm font-medium">
+                    {dict.onboarding.budgetTier}
+                  </label>
+                  <select
+                    id="budget-tier"
+                    value={budgetTier}
+                    onChange={(e) => setBudgetTier(e.target.value as BudgetTier)}
+                    className="saans-control mt-1 min-h-[44px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-sm"
+                  >
+                    {Object.entries(dict.options.budget).map(([val, label]) => (
+                      <option key={val} value={val}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="exercise-mins" className="block text-sm font-medium">
+                  {dict.onboarding.exerciseMinutes}
+                </label>
+                <input
+                  id="exercise-mins"
+                  type="number"
+                  min={0}
+                  max={240}
+                  value={exerciseMinutes}
+                  onChange={(e) => setExerciseMinutes(Math.max(0, Number(e.target.value) || 0))}
+                  className="saans-control mt-1 min-h-[44px] w-full border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 text-sm tabular-nums"
+                />
+              </div>
+
+              <label className="saans-card-nested flex min-h-[52px] cursor-pointer items-start gap-3 p-3.5">
+                <input
+                  type="checkbox"
+                  checked={consentAccepted}
+                  onChange={(e) => setConsentAccepted(e.target.checked)}
+                  aria-describedby={errorMsg ? 'onboarding-error' : undefined}
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--saans-accent)]"
+                />
+                <span className="text-sm">{dict.onboarding.consentLabel}</span>
+              </label>
+
+              {errorMsg && (
+                <p
+                  id="onboarding-error"
+                  role="alert"
+                  className="rounded-[14px] bg-[#F9C9C0] px-3.5 py-2.5 text-sm font-semibold text-[#8A1F13]"
+                >
+                  {errorMsg}
+                </p>
+              )}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div className="flex gap-2">
+              {step > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3 | 4)}
+                  className="saans-control min-h-[48px] bg-[var(--saans-surface-alt)] px-4 text-sm font-semibold"
+                >
+                  {dict.onboarding.back}
                 </button>
-              );
-            })}
+              )}
+              {step === 3 && (
+                <button
+                  type="button"
+                  onClick={() => setStep(4)}
+                  className="saans-control min-h-[48px] px-3 text-sm font-medium text-[var(--saans-text-muted)] underline"
+                >
+                  {dict.onboarding.skipOptional}
+                </button>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="saans-control min-h-[48px] flex-1 bg-[var(--saans-accent)] px-6 py-3 text-base font-semibold text-[var(--saans-accent-fg)] hover:bg-[var(--saans-accent-hover)] disabled:opacity-60 sm:flex-none"
+            >
+              {step < 4
+                ? dict.onboarding.next
+                : isSubmitting
+                  ? dict.onboarding.submitting
+                  : dict.onboarding.submitCta}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      {/* Desktop Live Preview Panel */}
+      <aside aria-label={dict.onboarding.previewTitle} className="hidden lg:col-span-5 lg:block">
+        <div className="saans-card sticky top-24 p-6">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--saans-accent)]">
+            <UsersThree size={20} weight="regular" aria-hidden="true" />
+            {dict.onboarding.previewTitle}
           </div>
 
-          <p className="text-sm font-medium text-[var(--saans-text-muted)]">
-            {dict.onboarding.selectedLocation}:{' '}
-            <span className="font-semibold text-[var(--saans-text)]">
-              {location.cityName}
-              {location.wardName ? ` (${location.wardName})` : ''} · {location.lat}, {location.lon}
-            </span>
-          </p>
-        </fieldset>
-
-        <fieldset className="space-y-3">
-          <legend className="text-base font-semibold">{dict.onboarding.stepHousehold}</legend>
-
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <label htmlFor="adults-input" className="block text-sm font-medium">
-                {dict.onboarding.adults}
-              </label>
-              <input
-                id="adults-input"
-                type="number"
-                min={0}
-                max={20}
-                value={adults}
-                onChange={(e) => setAdults(Math.max(0, Number(e.target.value) || 0))}
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 py-2 text-base"
-              />
+          <dl className="mt-4 space-y-3 text-sm">
+            <div className="saans-card-nested p-3.5">
+              <dt className="text-xs text-[var(--saans-text-muted)]">
+                {dict.onboarding.selectedLocation}
+              </dt>
+              <dd className="mt-0.5 font-semibold">
+                {location.cityName}
+                {location.wardName ? ` (${location.wardName})` : ''} · {location.lat},{' '}
+                {location.lon}
+              </dd>
             </div>
 
-            <div>
-              <label htmlFor="children-input" className="block text-sm font-medium">
-                {dict.onboarding.children}
-              </label>
-              <input
-                id="children-input"
-                type="number"
-                min={0}
-                max={15}
-                value={children}
-                onChange={(e) => setChildren(Math.max(0, Number(e.target.value) || 0))}
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 py-2 text-base"
-              />
+            <div className="saans-card-nested p-3.5">
+              <dt className="text-xs text-[var(--saans-text-muted)]">
+                {dict.onboarding.stepHousehold}
+              </dt>
+              <dd className="mt-0.5 font-semibold tabular-nums">
+                {adults} {dict.onboarding.adults} · {children} {dict.onboarding.children} ·{' '}
+                {elderly} {dict.onboarding.elderly}
+              </dd>
+              {familySensitiveActive && (
+                <dd className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[var(--saans-saffron)] px-2.5 py-0.5 text-xs font-semibold text-[var(--saans-saffron-fg)]">
+                  <Check size={14} weight="bold" aria-hidden="true" />
+                  {dict.nav.family}
+                </dd>
+              )}
             </div>
 
-            <div>
-              <label htmlFor="elderly-input" className="block text-sm font-medium">
-                {dict.onboarding.elderly}
-              </label>
-              <input
-                id="elderly-input"
-                type="number"
-                min={0}
-                max={15}
-                value={elderly}
-                onChange={(e) => setElderly(Math.max(0, Number(e.target.value) || 0))}
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 py-2 text-base"
-              />
+            <div className="saans-card-nested p-3.5">
+              <dt className="text-xs text-[var(--saans-text-muted)]">
+                {dict.onboarding.optionalHeading}
+              </dt>
+              <dd className="mt-0.5 font-medium">
+                {dict.options.commute[commuteMode]} · {dict.options.cooking[cookingFuel]}
+              </dd>
+              <dd className="mt-0.5 text-xs text-[var(--saans-text-muted)]">
+                {dict.options.purifier[purifierStatus]} · {dict.options.budget[budgetTier]}
+              </dd>
             </div>
-          </div>
-
-          <label className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-lg border border-[var(--saans-border)] bg-[var(--saans-bg)] px-3 py-2">
-            <input
-              type="checkbox"
-              checked={sensitive}
-              onChange={(e) => setSensitive(e.target.checked)}
-              className="h-5 w-5 accent-[var(--saans-accent)]"
-            />
-            <span className="text-sm font-medium">{dict.onboarding.sensitiveToggle}</span>
-          </label>
-        </fieldset>
-
-        <details className="rounded-xl border border-[var(--saans-border)] bg-[var(--saans-surface-alt)] p-4">
-          <summary className="cursor-pointer py-1 text-sm font-semibold">
-            {dict.onboarding.optionalHeading}
-          </summary>
-
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="commute-mode" className="block text-sm font-medium">
-                {dict.onboarding.commuteMode}
-              </label>
-              <select
-                id="commute-mode"
-                value={commuteMode}
-                onChange={(e) => setCommuteMode(e.target.value as CommuteMode)}
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3 py-2 text-sm"
-              >
-                {Object.entries(dict.options.commute).map(([val, label]) => (
-                  <option key={val} value={val}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="commute-mins" className="block text-sm font-medium">
-                {dict.onboarding.commuteMinutes}
-              </label>
-              <input
-                id="commute-mins"
-                type="number"
-                min={0}
-                max={180}
-                value={commuteMinutes}
-                onChange={(e) => setCommuteMinutes(Math.max(0, Number(e.target.value) || 0))}
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3 py-2 text-sm"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="home-type" className="block text-sm font-medium">
-                {dict.onboarding.homeType}
-              </label>
-              <select
-                id="home-type"
-                value={homeType}
-                onChange={(e) => setHomeType(e.target.value as HomeType)}
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3 py-2 text-sm"
-              >
-                {Object.entries(dict.options.home).map(([val, label]) => (
-                  <option key={val} value={val}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="purifier-status" className="block text-sm font-medium">
-                {dict.onboarding.purifierStatus}
-              </label>
-              <select
-                id="purifier-status"
-                value={purifierStatus}
-                onChange={(e) => setPurifierStatus(e.target.value as PurifierStatus)}
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3 py-2 text-sm"
-              >
-                {Object.entries(dict.options.purifier).map(([val, label]) => (
-                  <option key={val} value={val}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="cooking-fuel" className="block text-sm font-medium">
-                {dict.onboarding.cookingFuel}
-              </label>
-              <select
-                id="cooking-fuel"
-                value={cookingFuel}
-                onChange={(e) => setCookingFuel(e.target.value as CookingFuel)}
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3 py-2 text-sm"
-              >
-                {Object.entries(dict.options.cooking).map(([val, label]) => (
-                  <option key={val} value={val}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="heating-mode" className="block text-sm font-medium">
-                {dict.onboarding.heatingMode}
-              </label>
-              <select
-                id="heating-mode"
-                value={heatingMode}
-                onChange={(e) => setHeatingMode(e.target.value as HeatingMode)}
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3 py-2 text-sm"
-              >
-                {Object.entries(dict.options.heating).map(([val, label]) => (
-                  <option key={val} value={val}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="budget-tier" className="block text-sm font-medium">
-                {dict.onboarding.budgetTier}
-              </label>
-              <select
-                id="budget-tier"
-                value={budgetTier}
-                onChange={(e) => setBudgetTier(e.target.value as BudgetTier)}
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3 py-2 text-sm"
-              >
-                {Object.entries(dict.options.budget).map(([val, label]) => (
-                  <option key={val} value={val}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="exercise-mins" className="block text-sm font-medium">
-                {dict.onboarding.exerciseMinutes}
-              </label>
-              <input
-                id="exercise-mins"
-                type="number"
-                min={0}
-                max={240}
-                value={exerciseMinutes}
-                onChange={(e) => setExerciseMinutes(Math.max(0, Number(e.target.value) || 0))}
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--saans-border)] bg-[var(--saans-surface)] px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
-        </details>
-
-        <label className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-lg border border-[var(--saans-border)] bg-[var(--saans-bg)] p-3">
-          <input
-            type="checkbox"
-            checked={consentAccepted}
-            onChange={(e) => setConsentAccepted(e.target.checked)}
-            aria-describedby={errorMsg ? 'onboarding-error' : undefined}
-            className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--saans-accent)]"
-          />
-          <span className="text-sm">{dict.onboarding.consentLabel}</span>
-        </label>
-
-        {errorMsg && (
-          <p
-            id="onboarding-error"
-            role="alert"
-            className="rounded-lg border border-red-400 bg-red-50 px-3 py-2 text-sm font-medium text-red-900 dark:bg-red-950 dark:text-red-100"
-          >
-            {errorMsg}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="min-h-[48px] w-full rounded-xl bg-[var(--saans-accent)] px-5 py-3 text-base font-semibold text-[var(--saans-accent-fg)] transition-colors hover:bg-[var(--saans-accent-hover)] disabled:opacity-60"
-        >
-          {isSubmitting ? dict.onboarding.submitting : dict.onboarding.submitCta}
-        </button>
-      </form>
-    </section>
+          </dl>
+        </div>
+      </aside>
+    </div>
   );
 }
