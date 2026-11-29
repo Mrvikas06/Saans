@@ -1,0 +1,104 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light dark;
+  --saans-bg: #f6f8f7;
+  --saans-surface: #ffffff;
+  --saans-surface-alt: #eef3f1;
+  --saans-border: #cbd5d1;
+  --saans-text: #10201d;
+  --saans-text-muted: #455954;
+  --saans-accent: #0f5257;
+  --saans-accent-hover: #0a3c40;
+  --saans-accent-fg: #ffffff;
+  --saans-focus: #0b6efd;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --saans-bg: #0c1413;
+    --saans-surface: #14201e;
+    --saans-surface-alt: #1b2a27;
+    --saans-border: #2f4540;
+    --saans-text: #eef4f2;
+    --saans-text-muted: #b3c4bf;
+    --saans-accent: #2d8a8f;
+    --saans-accent-hover: #3ea3a8;
+    --saans-accent-fg: #071314;
+    --saans-focus: #7cb8ff;
+  }
+}
+
+:root[data-theme='dark'] {
+  --saans-bg: #0c1413;
+  --saans-surface: #14201e;
+  --saans-surface-alt: #1b2a27;
+  --saans-border: #2f4540;
+  --saans-text: #eef4f2;
+  --saans-text-muted: #b3c4bf;
+  --saans-accent: #2d8a8f;
+  --saans-accent-hover: #3ea3a8;
+  --saans-accent-fg: #071314;
+  --saans-focus: #7cb8ff;
+}
+
+:root[data-theme='light'] {
+  --saans-bg: #f6f8f7;
+  --saans-surface: #ffffff;
+  --saans-surface-alt: #eef3f1;
+  --saans-border: #cbd5d1;
+  --saans-text: #10201d;
+  --saans-text-muted: #455954;
+  --saans-accent: #0f5257;
+  --saans-accent-hover: #0a3c40;
+  --saans-accent-fg: #ffffff;
+  --saans-focus: #0b6efd;
+}
+
+body {
+  margin: 0;
+  background-color: var(--saans-bg);
+  color: var(--saans-text);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Noto Sans Devanagari',
+    sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+*:focus-visible {
+  outline: 3px solid var(--saans-focus);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 50;
+  padding: 0.75rem 1rem;
+  background-color: var(--saans-accent);
+  color: var(--saans-accent-fg);
+  font-weight: 600;
+  border-radius: 0.375rem;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
