@@ -102,3 +102,114 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Text scaling presets up to 200% without inline styles */
+:root[data-text-scale='130'] {
+  font-size: 130%;
+}
+:root[data-text-scale='165'] {
+  font-size: 165%;
+}
+:root[data-text-scale='200'] {
+  font-size: 200%;
+}
+
+/* WCAG AA (>=4.5:1) high-contrast AQI band badges in light & dark mode */
+.aqi-band-badge {
+  border-width: 1px;
+  border-style: solid;
+}
+.aqi-band-badge[data-aqi-band='good'] {
+  background-color: #e6f4ea;
+  color: #135e29;
+  border-color: #5cb076;
+}
+.aqi-band-badge[data-aqi-band='satisfactory'] {
+  background-color: #eef6e6;
+  color: #2f5711;
+  border-color: #7ea84d;
+}
+.aqi-band-badge[data-aqi-band='moderate'] {
+  background-color: #fef7e0;
+  color: #6b4700;
+  border-color: #c89622;
+}
+.aqi-band-badge[data-aqi-band='poor'] {
+  background-color: #fdece2;
+  color: #8a3407;
+  border-color: #d4723c;
+}
+.aqi-band-badge[data-aqi-band='very_poor'] {
+  background-color: #fce8e8;
+  color: #8f1717;
+  border-color: #d45b5b;
+}
+.aqi-band-badge[data-aqi-band='severe'] {
+  background-color: #f5e6ef;
+  color: #6e1038;
+  border-color: #bd4c7b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .aqi-band-badge[data-aqi-band='good'] {
+    background-color: #123320;
+    color: #9ce2b3;
+    border-color: #368a55;
+  }
+  :root:not([data-theme='light']) .aqi-band-badge[data-aqi-band='satisfactory'] {
+    background-color: #1d2f11;
+    color: #c5e699;
+    border-color: #5b8a2f;
+  }
+  :root:not([data-theme='light']) .aqi-band-badge[data-aqi-band='moderate'] {
+    background-color: #332506;
+    color: #ffd978;
+    border-color: #9c7112;
+  }
+  :root:not([data-theme='light']) .aqi-band-badge[data-aqi-band='poor'] {
+    background-color: #3a1a0a;
+    color: #ffb994;
+    border-color: #a84f22;
+  }
+  :root:not([data-theme='light']) .aqi-band-badge[data-aqi-band='very_poor'] {
+    background-color: #3c1111;
+    color: #ffa6a6;
+    border-color: #ab3d3d;
+  }
+  :root:not([data-theme='light']) .aqi-band-badge[data-aqi-band='severe'] {
+    background-color: #380d22;
+    color: #ff9ec8;
+    border-color: #9e3866;
+  }
+}
+
+:root[data-theme='dark'] .aqi-band-badge[data-aqi-band='good'] {
+  background-color: #123320;
+  color: #9ce2b3;
+  border-color: #368a55;
+}
+:root[data-theme='dark'] .aqi-band-badge[data-aqi-band='satisfactory'] {
+  background-color: #1d2f11;
+  color: #c5e699;
+  border-color: #5b8a2f;
+}
+:root[data-theme='dark'] .aqi-band-badge[data-aqi-band='moderate'] {
+  background-color: #332506;
+  color: #ffd978;
+  border-color: #9c7112;
+}
+:root[data-theme='dark'] .aqi-band-badge[data-aqi-band='poor'] {
+  background-color: #3a1a0a;
+  color: #ffb994;
+  border-color: #a84f22;
+}
+:root[data-theme='dark'] .aqi-band-badge[data-aqi-band='very_poor'] {
+  background-color: #3c1111;
+  color: #ffa6a6;
+  border-color: #ab3d3d;
+}
+:root[data-theme='dark'] .aqi-band-badge[data-aqi-band='severe'] {
+  background-color: #380d22;
+  color: #ff9ec8;
+  border-color: #9e3866;
+}
