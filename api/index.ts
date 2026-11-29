@@ -1,6 +1,6 @@
-import { handle } from 'hono/vercel';
+import { getRequestListener } from '@hono/node-server';
 import { createApp } from '../src/api/app';
 
 const app = createApp();
 
-export default handle(app);
+export default getRequestListener(app.fetch);
