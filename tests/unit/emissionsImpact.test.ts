@@ -58,4 +58,34 @@ describe('emissionsImpact deterministic formulas', () => {
     expect(hepa.pmEmittedAvoidedMg).toBe(0);
     expect(hepa.costDeltaInr).toBe(17);
   });
+
+  it('covers WFH, DIY box fan, N95, incense, wet mop, exercise, family play, and errand swaps', () => {
+    const wfh = computeEmissionsAndCostImpact('do_shift_wfh_grap_severe', baseProfile);
+    expect(wfh.co2eAvoidedGrams).toBeGreaterThan(3000);
+    expect(wfh.timeDeltaMinutes).toBe(-60);
+    expect(wfh.costDeltaInr).toBeLessThan(0);
+
+    const diy = computeEmissionsAndCostImpact('do_build_diy_box_fan', baseProfile);
+    expect(diy.costDeltaInr).toBe(10);
+    expect(diy.timeDeltaMinutes).toBe(15);
+
+    const n95 = computeEmissionsAndCostImpact('do_fitted_n95_outdoors', baseProfile);
+    expect(n95.costDeltaInr).toBe(16);
+
+    const incense = computeEmissionsAndCostImpact('avoid_indoor_smoke_incense', baseProfile);
+    expect(incense.pmEmittedAvoidedMg).toBe(120);
+    expect(incense.costDeltaInr).toBe(-10);
+
+    const mop = computeEmissionsAndCostImpact('do_seal_gaps_wet_mop', baseProfile);
+    expect(mop.timeDeltaMinutes).toBe(5);
+
+    const ex = computeEmissionsAndCostImpact('avoid_morning_outdoor_exercise', baseProfile);
+    expect(ex.costDeltaInr).toBe(0);
+
+    const play = computeEmissionsAndCostImpact('do_family_safe_indoor_play', baseProfile);
+    expect(play.costDeltaInr).toBe(0);
+
+    const errands = computeEmissionsAndCostImpact('swap_errands_to_clean_window', baseProfile);
+    expect(errands.co2eAvoidedGrams).toBe(180);
+  });
 });

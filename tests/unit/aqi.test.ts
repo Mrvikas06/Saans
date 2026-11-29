@@ -60,4 +60,14 @@ describe('CPCB AQI band mapping', () => {
       expect(meta.iconKey.length).toBeGreaterThan(0);
     }
   });
+
+  it('formats standard pollutant labels cleanly', async () => {
+    const { getPollutantLabel } = await import('../../src/domain/aqi');
+    expect(getPollutantLabel('pm25')).toBe('PM2.5');
+    expect(getPollutantLabel('pm10')).toBe('PM10');
+    expect(getPollutantLabel('no2')).toBe('NO2');
+    expect(getPollutantLabel('so2')).toBe('SO2');
+    expect(getPollutantLabel('co')).toBe('CO');
+    expect(getPollutantLabel('o3')).toBe('O3');
+  });
 });
