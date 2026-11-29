@@ -27,7 +27,7 @@ const CachedBundleSchema = z.object({
 export type CachedPlanBundle = z.infer<typeof CachedBundleSchema>;
 
 const UiPrefsSchema = z.object({
-  theme: z.enum(['system', 'light', 'dark', 'black']).default('system'),
+  theme: z.enum(['system', 'light', 'dark', 'black']).default('light'),
   textScale: z.enum(['100', '130', '165', '200']).default('100'),
   language: z.enum(['en', 'hi']).default('en'),
 });
@@ -134,14 +134,14 @@ export function clearDiaryEntries(storage?: StorageLike): void {
 
 export function loadUiPrefs(storage?: StorageLike): UiPrefs {
   const s = getStorage(storage);
-  if (!s) return { theme: 'system', textScale: '100', language: 'en' };
+  if (!s) return { theme: 'light', textScale: '100', language: 'en' };
   try {
     const raw = s.getItem(STORAGE_KEYS.prefs);
-    if (!raw) return { theme: 'system', textScale: '100', language: 'en' };
+    if (!raw) return { theme: 'light', textScale: '100', language: 'en' };
     const parsed = UiPrefsSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : { theme: 'system', textScale: '100', language: 'en' };
+    return parsed.success ? parsed.data : { theme: 'light', textScale: '100', language: 'en' };
   } catch {
-    return { theme: 'system', textScale: '100', language: 'en' };
+    return { theme: 'light', textScale: '100', language: 'en' };
   }
 }
 
