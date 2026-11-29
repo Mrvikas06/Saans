@@ -1,52 +1,84 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test.describe('WCAG 2.2 AA accessibility suite', () => {
-  test('passes axe WCAG checks across onboarding and all five main views in light, dark, and Hindi', async ({
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+test.describe('Clear Dawn WCAG 2.2 AA accessibility suite', () => {
+  test('passes axe checks on desktop across landing, 4-step onboarding, all views, dark mode, 200% text, and Hindi', async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
 
-    // Onboarding light mode (English)
-    const onboardResults = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(onboardResults.violations).toEqual([]);
+    // Landing page
+    await expect(page.getByRole('heading', { name: /Smog is not your fault/i })).toBeVisible();
+    const landingRes = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(landingRes.violations).toEqual([]);
 
-    // Complete 60-second onboarding
+    // Start 4-step onboarding
+    await page
+      .getByRole('button', { name: /Start in 60 seconds/i })
+      .first()
+      .click();
+    await expect(page.getByRole('heading', { name: /Where are you\?/i })).toBeVisible();
+    const step1Res = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(step1Res.violations).toEqual([]);
+
+    await page.getByRole('button', { name: /Continue/i }).click();
+    await page.getByRole('button', { name: /Continue/i }).click();
+    await page.getByRole('button', { name: /Continue/i }).click();
     await page.getByLabel(/I agree to store/i).check();
     await page.getByRole('button', { name: /See today’s 3-action plan/i }).click();
 
-    await expect(page.getByRole('heading', { name: /Today’s 3-action plan/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Today's 3 actions/i })).toBeVisible();
 
-    const views = [
-      { navName: 'Today', heading: /Today’s 3-action plan/i },
-      { navName: 'Indoor Coach', heading: /Indoor Air Coach/i },
-      { navName: 'Family Safety', heading: /Family Safety Mode/i },
-      { navName: 'Ask Saans', heading: /Ask Saans/i },
-      { navName: 'Community', heading: /Community Mode/i },
+    const desktopTabs = [
+      { name: 'Today', heading: /Today's 3 actions/i },
+      { name: 'Indoor', heading: /Indoor Air Coach/i },
+      { name: 'Ask', heading: /Ask Saans/i },
+      { name: 'Diary', heading: /Smog Diary & Community/i },
+      { name: 'Family', heading: /Family Safety Mode/i },
+      { name: 'Sources', heading: /Knowledge sources/i },
+      { name: 'Me', heading: /Preferences & Privacy/i },
     ];
 
-    for (const view of views) {
-      await page.getByRole('button', { name: view.navName, exact: true }).click();
-      await expect(page.getByRole('heading', { name: view.heading })).toBeVisible();
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-      expect(results.violations).toEqual([]);
+    for (const tab of desktopTabs) {
+      await page.getByRole('button', { name: tab.name, exact: true }).click();
+      await expect(page.getByRole('heading', { name: tab.heading })).toBeVisible();
+      const res = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      expect(res.violations).toEqual([]);
     }
 
-    // Switch to Dark Mode + 200% text scaling + Hindi and verify Today screen passes axe
-    await page.getByRole('button', { name: /Dark mode/i }).click();
-    await page.getByLabel(/Text size/i).selectOption('200');
-    await page.getByRole('button', { name: /Language: हिंदी/i }).click();
+    // Switch to Dark Mode + 200% text scaling + Hindi inside Me view
+    await page
+      .getByRole('button', { name: /Dark mode/i })
+      .first()
+      .click();
+    await page
+      .getByLabel(/Text size/i)
+      .last()
+      .fill('3');
+    await page.getByRole('button', { name: /हिंदी \(Hindi\)/i }).click();
 
     await page.getByRole('button', { name: 'आज', exact: true }).click();
     await expect(page.getByRole('heading', { name: /आज की 3-कदम योजना/i })).toBeVisible();
 
-    const darkHiResults = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(darkHiResults.violations).toEqual([]);
+    const darkHiRes = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(darkHiRes.violations).toEqual([]);
+  });
+
+  test('passes axe checks on mobile (390px) with bottom navigation and zero horizontal overflow', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+
+    const mobileLandingRes = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(mobileLandingRes.violations).toEqual([]);
+
+    const overflowLanding = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(overflowLanding).toBe(false);
   });
 });
