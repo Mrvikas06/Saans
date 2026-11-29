@@ -1,39 +1,37 @@
-import {
-  ArrowsLeftRight,
-  BookOpen,
-  CaretDown,
-  ChartBar,
-  ChatCircleText,
-  Check,
-  CheckCircle,
-  FirstAidKit,
-  Flame,
-  House,
-  Info,
-  List,
-  MapPin,
-  Microphone,
-  Moon,
-  PaperPlaneTilt,
-  Plant,
-  Prohibit,
-  ShareNetwork,
-  ShieldCheck,
-  SlidersHorizontal,
-  Smiley,
-  SmileyMeh,
-  SpeakerHigh,
-  Stop,
-  Sun,
-  Trash,
-  UserCircle,
-  UsersThree,
-  Warning,
-  WarningCircle,
-  WarningOctagon,
-  Wind,
-  X,
-} from '@phosphor-icons/react';
+import { ArrowsLeftRight } from '@phosphor-icons/react/dist/icons/ArrowsLeftRight';
+import { BookOpen } from '@phosphor-icons/react/dist/icons/BookOpen';
+import { CaretDown } from '@phosphor-icons/react/dist/icons/CaretDown';
+import { ChartBar } from '@phosphor-icons/react/dist/icons/ChartBar';
+import { ChatCircleText } from '@phosphor-icons/react/dist/icons/ChatCircleText';
+import { Check } from '@phosphor-icons/react/dist/icons/Check';
+import { CheckCircle } from '@phosphor-icons/react/dist/icons/CheckCircle';
+import { FirstAidKit } from '@phosphor-icons/react/dist/icons/FirstAidKit';
+import { Flame } from '@phosphor-icons/react/dist/icons/Flame';
+import { House } from '@phosphor-icons/react/dist/icons/House';
+import { Info } from '@phosphor-icons/react/dist/icons/Info';
+import { List } from '@phosphor-icons/react/dist/icons/List';
+import { MapPin } from '@phosphor-icons/react/dist/icons/MapPin';
+import { Microphone } from '@phosphor-icons/react/dist/icons/Microphone';
+import { Moon } from '@phosphor-icons/react/dist/icons/Moon';
+import { PaperPlaneTilt } from '@phosphor-icons/react/dist/icons/PaperPlaneTilt';
+import { Plant } from '@phosphor-icons/react/dist/icons/Plant';
+import { Prohibit } from '@phosphor-icons/react/dist/icons/Prohibit';
+import { ShareNetwork } from '@phosphor-icons/react/dist/icons/ShareNetwork';
+import { ShieldCheck } from '@phosphor-icons/react/dist/icons/ShieldCheck';
+import { SlidersHorizontal } from '@phosphor-icons/react/dist/icons/SlidersHorizontal';
+import { Smiley } from '@phosphor-icons/react/dist/icons/Smiley';
+import { SmileyMeh } from '@phosphor-icons/react/dist/icons/SmileyMeh';
+import { SpeakerHigh } from '@phosphor-icons/react/dist/icons/SpeakerHigh';
+import { Stop } from '@phosphor-icons/react/dist/icons/Stop';
+import { Sun } from '@phosphor-icons/react/dist/icons/Sun';
+import { Trash } from '@phosphor-icons/react/dist/icons/Trash';
+import { UserCircle } from '@phosphor-icons/react/dist/icons/UserCircle';
+import { UsersThree } from '@phosphor-icons/react/dist/icons/UsersThree';
+import { Warning } from '@phosphor-icons/react/dist/icons/Warning';
+import { WarningCircle } from '@phosphor-icons/react/dist/icons/WarningCircle';
+import { WarningOctagon } from '@phosphor-icons/react/dist/icons/WarningOctagon';
+import { Wind } from '@phosphor-icons/react/dist/icons/Wind';
+import { X } from '@phosphor-icons/react/dist/icons/X';
 import type { AqiCategoryId } from '../../domain/schemas';
 
 export {
