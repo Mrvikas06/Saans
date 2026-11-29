@@ -11,7 +11,8 @@ export type ActionId =
   | 'do_seal_gaps_wet_mop'
   | 'do_shift_wfh_grap_severe'
   | 'avoid_indoor_smoke_incense'
-  | 'do_family_safe_indoor_play';
+  | 'do_family_safe_indoor_play'
+  | 'swap_errands_to_clean_window';
 
 export interface ActionCandidate {
   id: ActionId;
