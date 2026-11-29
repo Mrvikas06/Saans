@@ -50,6 +50,8 @@ const HINDI_SYNONYMS: Record<string, string[]> = {
   प्रदूषण: ['pollution', 'aqi', 'pm25'],
   धुआं: ['smoke', 'smog', 'pm25'],
   धुंध: ['smog', 'inversion', 'pm25'],
+  घर: ['indoor', 'home'],
+  साफ: ['clean', 'purifier'],
 };
 
 const STOPWORDS = new Set([
@@ -73,10 +75,24 @@ const STOPWORDS = new Set([
   'what',
   'when',
   'how',
-  'is',
   'it',
   'okay',
   'ok',
+  'are',
+  'do',
+  'does',
+  'will',
+  'would',
+  'tell',
+  'about',
+  'give',
+  'use',
+  'using',
+  'make',
+  'good',
+  'bad',
+  'best',
+  'safe',
   'क्या',
   'हैं',
   'है',
@@ -94,9 +110,23 @@ const STOPWORDS = new Set([
   'मेरे',
   'सकते',
   'सकता',
+  'सकती',
   'चाहिए',
   'करें',
+  'करते',
+  'करना',
+  'होता',
+  'होती',
+  'अंदर',
+  'अगर',
 ]);
+
+function stemToken(tok: string): string {
+  if (tok.length > 4 && tok.endsWith('ing')) return tok.slice(0, -3);
+  if (tok.length > 4 && tok.endsWith('ers')) return tok.slice(0, -1);
+  if (tok.length > 4 && tok.endsWith('s') && !tok.endsWith('ss')) return tok.slice(0, -1);
+  return tok;
+}
 
 export function tokenizeQuery(raw: string): string[] {
   const cleaned = raw
@@ -108,12 +138,17 @@ export function tokenizeQuery(raw: string): string[] {
 
   const expanded = new Set<string>();
   for (const tok of cleaned) {
-    expanded.add(tok);
     const mapped = HINDI_SYNONYMS[tok];
     if (mapped) {
       for (const eng of mapped) {
         expanded.add(eng);
       }
+      continue;
+    }
+    expanded.add(tok);
+    const stemmed = stemToken(tok);
+    if (stemmed.length >= 3) {
+      expanded.add(stemmed);
     }
     if (tok === 'pm25' || tok === 'pm2.5' || tok === 'pm') {
       expanded.add('pm25');
@@ -129,12 +164,15 @@ export function tokenizeQuery(raw: string): string[] {
 export interface RetrievedChunk {
   chunk: KbChunk;
   score: number;
+  matchedTerms: number;
+  coverageRatio: number;
   citationRef: CitationRef;
 }
 
 export interface RetrievalResult {
   items: RetrievedChunk[];
   topScore: number;
+  topCoverage: number;
   cacheHit: boolean;
 }
 
@@ -155,13 +193,21 @@ export class KnowledgeRetriever {
       return {
         items: cached,
         topScore: cached[0]?.score ?? 0,
+        topCoverage: cached[0]?.coverageRatio ?? 0,
         cacheHit: true,
       };
     }
 
+    const rawQueryWords = query
+      .normalize('NFC')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ')
+      .split(/\s+/)
+      .filter((tok) => tok.length >= 2 && !STOPWORDS.has(tok));
+
     const queryTokens = tokenizeQuery(query);
     if (queryTokens.length === 0) {
-      return { items: [], topScore: 0, cacheHit: false };
+      return { items: [], topScore: 0, topCoverage: 0, cacheHit: false };
     }
 
     const scored: RetrievedChunk[] = [];
@@ -171,22 +217,32 @@ export class KnowledgeRetriever {
       const tagsLower = chunk.tags.map((t) => t.toLowerCase());
 
       let score = 0;
+      let matchedTerms = 0;
       for (const token of queryTokens) {
+        let hit = false;
         if (tagsLower.some((tag) => tag === token || tag.includes(token))) {
           score += 2.4;
+          hit = true;
         }
         if (titleLower.includes(token)) {
           score += 1.5;
+          hit = true;
         }
         if (contentLower.includes(token)) {
           score += 0.8;
+          hit = true;
         }
+        if (hit) matchedTerms++;
       }
 
       if (score > 0) {
+        const denom = Math.max(1, rawQueryWords.length);
+        const coverageRatio = Math.min(1, Math.round((matchedTerms / denom) * 100) / 100);
         scored.push({
           chunk,
           score: Math.round(score * 100) / 100,
+          matchedTerms,
+          coverageRatio,
           citationRef: {
             chunkId: chunk.id,
             sourceName: chunk.sourceName,
@@ -204,6 +260,7 @@ export class KnowledgeRetriever {
     return {
       items,
       topScore: items[0]?.score ?? 0,
+      topCoverage: items[0]?.coverageRatio ?? 0,
       cacheHit: false,
     };
   }
