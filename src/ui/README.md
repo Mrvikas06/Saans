@@ -1,11 +1,11 @@
 # Saans UI — Clear Dawn Design System
 
-Calm, trust-first React 19 + Tailwind v4 UI following the **Clear Dawn** (light) and **Night Haze** (dark) palette.
+Calm, trust-first React 19 + Tailwind v4 UI following **Clear Dawn** (light), **Night Haze** (dark), and **Black OLED** (`black`) themes.
 
 ## Structure
 
 - `tokens/clearDawn.ts`: Palette, CPCB AQI tint/text/stripe tokens, and Phosphor glyph mapping.
-- `styles/index.css`: CSS custom properties, `@custom-variant dark`, concentric radii (`28px`/`16px`/`14px`), frosted-glass nav (`prefers-reduced-transparency` fallback), `6s` breathing ring (`prefers-reduced-motion` disabled), and `100%–200%` text scaling.
+- `styles/index.css`: CSS custom properties (including semantic warning/danger tokens and `data-theme="black"`), `@custom-variant dark`, concentric radii (`24px`/`16px`/`14px`), frosted-glass nav (`prefers-reduced-transparency` fallback), `6s` breathing ring (`prefers-reduced-motion` disabled), and `100%–200%` text scaling.
 - `components/Icons.tsx`: Exclusively `@phosphor-icons/react` direct icon imports + `<HazeSkylineVector />` decorative skyline (<2 KB).
 - `components/Primitives.tsx`: `ActionVerbChip`, `SegmentedAqiGauge`, `SheetModal` (Escape + focus restore), and `TodaySkeleton`.
 - `components/`: Lazy-loaded route screens (`LandingView`, `OnboardingWizard`, `TodayView`, `IndoorCoachView`, `ChatView`, `FamilySafetyView`, `CommunityView`, `SourcesView`, `MeView`, `AppShell`).

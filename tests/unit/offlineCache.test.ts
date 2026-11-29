@@ -6,8 +6,10 @@ import {
   loadCachedPlanBundle,
   loadDiaryEntries,
   loadProfile,
+  loadUiPrefs,
   saveCachedPlanBundle,
   saveProfile,
+  saveUiPrefs,
   summarizeWeeklyDiary,
   type StorageLike,
 } from '../../src/ui/storage/offlineCache';
@@ -155,5 +157,9 @@ describe('offlineCache storage and Smog Diary', () => {
     expect(summary.totalCo2eAvoidedGrams).toBe(4600);
     expect(summary.netCostDeltaInr).toBe(-160);
     expect(summary.dailyBars).toHaveLength(7);
+
+    const prefStore = new MemoryStorage();
+    saveUiPrefs({ theme: 'black', textScale: '130', language: 'hi' }, prefStore);
+    expect(loadUiPrefs(prefStore)).toEqual({ theme: 'black', textScale: '130', language: 'hi' });
   });
 });

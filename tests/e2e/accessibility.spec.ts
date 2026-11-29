@@ -49,11 +49,18 @@ test.describe('Clear Dawn WCAG 2.2 AA accessibility suite', () => {
       expect(res.violations).toEqual([]);
     }
 
-    // Switch to Dark Mode + 200% text scaling + Hindi inside Me view
+    // Verify Dark Mode, Black OLED, 200% text scaling, Hindi, and zero card/ring overflow
     await page
       .getByRole('button', { name: /Dark mode/i })
       .first()
       .click();
+    await page.getByRole('button', { name: 'Today', exact: true }).click();
+    await expect(page.getByRole('heading', { name: /Today's 3 actions/i })).toBeVisible();
+    const darkTodayRes = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(darkTodayRes.violations).toEqual([]);
+
+    await page.getByRole('button', { name: 'Me', exact: true }).click();
+    await page.getByRole('button', { name: /Black OLED/i }).click();
     await page
       .getByLabel(/Text size/i)
       .last()
@@ -63,8 +70,30 @@ test.describe('Clear Dawn WCAG 2.2 AA accessibility suite', () => {
     await page.getByRole('button', { name: 'आज', exact: true }).click();
     await expect(page.getByRole('heading', { name: /आज की 3-कदम योजना/i })).toBeVisible();
 
-    const darkHiRes = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-    expect(darkHiRes.violations).toEqual([]);
+    const blackHiRes = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(blackHiRes.violations).toEqual([]);
+
+    const heroOverflow = await page.evaluate(() => {
+      const ring = document.querySelector('.saans-breathing-ring');
+      if (!ring) return 'missing ring';
+      const r = ring.getBoundingClientRect();
+      const num = ring.querySelector('span');
+      if (!num) return 'missing number';
+      const nr = num.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const radius = r.width / 2;
+      const maxCorner = Math.max(
+        Math.hypot(nr.left - cx, nr.top - cy),
+        Math.hypot(nr.right - cx, nr.top - cy),
+        Math.hypot(nr.left - cx, nr.bottom - cy),
+        Math.hypot(nr.right - cx, nr.bottom - cy)
+      );
+      return maxCorner > radius
+        ? `corner ${Math.round(maxCorner)} > radius ${Math.round(radius)}`
+        : '';
+    });
+    expect(heroOverflow).toBe('');
   });
 
   test('passes axe checks on mobile (390px) with bottom navigation and zero horizontal overflow', async ({
