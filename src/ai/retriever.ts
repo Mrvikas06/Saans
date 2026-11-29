@@ -52,6 +52,13 @@ const HINDI_SYNONYMS: Record<string, string[]> = {
   धुंध: ['smog', 'inversion', 'pm25'],
   घर: ['indoor', 'home'],
   साफ: ['clean', 'purifier'],
+  // Hindi interrogative/quantity words that should not count as topic coverage
+  कितना: [],
+  कितनी: [],
+  कब: [],
+  कहाँ: [],
+  कैसे: [],
+  कौन: [],
 };
 
 const STOPWORDS = new Set([
@@ -119,6 +126,12 @@ const STOPWORDS = new Set([
   'होती',
   'अंदर',
   'अगर',
+  'कितना',
+  'कितनी',
+  'कब',
+  'कहाँ',
+  'कैसे',
+  'कौन',
 ]);
 
 function stemToken(tok: string): string {
@@ -126,6 +139,20 @@ function stemToken(tok: string): string {
   if (tok.length > 4 && tok.endsWith('ers')) return tok.slice(0, -1);
   if (tok.length > 4 && tok.endsWith('s') && !tok.endsWith('ss')) return tok.slice(0, -1);
   return tok;
+}
+
+function expandSingleWord(tok: string): string[] {
+  const mapped = HINDI_SYNONYMS[tok];
+  if (mapped) return [...mapped];
+  const variants = new Set<string>([tok]);
+  const stemmed = stemToken(tok);
+  if (stemmed.length >= 3) variants.add(stemmed);
+  if (tok === 'pm25' || tok === 'pm2.5' || tok === 'pm') variants.add('pm25');
+  if (tok === '4pm' || tok === '3pm' || tok === '2pm' || tok === '5pm') {
+    variants.add('afternoon');
+    variants.add('4pm');
+  }
+  return [...variants];
 }
 
 export function tokenizeQuery(raw: string): string[] {
@@ -138,24 +165,8 @@ export function tokenizeQuery(raw: string): string[] {
 
   const expanded = new Set<string>();
   for (const tok of cleaned) {
-    const mapped = HINDI_SYNONYMS[tok];
-    if (mapped) {
-      for (const eng of mapped) {
-        expanded.add(eng);
-      }
-      continue;
-    }
-    expanded.add(tok);
-    const stemmed = stemToken(tok);
-    if (stemmed.length >= 3) {
-      expanded.add(stemmed);
-    }
-    if (tok === 'pm25' || tok === 'pm2.5' || tok === 'pm') {
-      expanded.add('pm25');
-    }
-    if (tok === '4pm' || tok === '3pm' || tok === '2pm' || tok === '5pm') {
-      expanded.add('afternoon');
-      expanded.add('4pm');
+    for (const v of expandSingleWord(tok)) {
+      expanded.add(v);
     }
   }
   return [...expanded];
@@ -205,8 +216,7 @@ export class KnowledgeRetriever {
       .split(/\s+/)
       .filter((tok) => tok.length >= 2 && !STOPWORDS.has(tok));
 
-    const queryTokens = tokenizeQuery(query);
-    if (queryTokens.length === 0) {
+    if (rawQueryWords.length === 0) {
       return { items: [], topScore: 0, topCoverage: 0, cacheHit: false };
     }
 
@@ -217,31 +227,32 @@ export class KnowledgeRetriever {
       const tagsLower = chunk.tags.map((t) => t.toLowerCase());
 
       let score = 0;
-      let matchedTerms = 0;
-      for (const token of queryTokens) {
-        let hit = false;
-        if (tagsLower.some((tag) => tag === token || tag.includes(token))) {
-          score += 2.4;
-          hit = true;
+      let matchedWords = 0;
+      for (const word of rawQueryWords) {
+        const variants = expandSingleWord(word);
+        let bestWordScore = 0;
+        for (const token of variants) {
+          let tokScore = 0;
+          if (tagsLower.some((tag) => tag === token || tag.includes(token))) tokScore += 2.4;
+          if (titleLower.includes(token)) tokScore += 1.5;
+          if (contentLower.includes(token)) tokScore += 0.8;
+          if (tokScore > bestWordScore) bestWordScore = tokScore;
         }
-        if (titleLower.includes(token)) {
-          score += 1.5;
-          hit = true;
+        if (bestWordScore > 0) {
+          matchedWords++;
+          score += bestWordScore;
         }
-        if (contentLower.includes(token)) {
-          score += 0.8;
-          hit = true;
-        }
-        if (hit) matchedTerms++;
       }
 
       if (score > 0) {
-        const denom = Math.max(1, rawQueryWords.length);
-        const coverageRatio = Math.min(1, Math.round((matchedTerms / denom) * 100) / 100);
+        const coverageRatio = Math.min(
+          1,
+          Math.round((matchedWords / rawQueryWords.length) * 100) / 100
+        );
         scored.push({
           chunk,
           score: Math.round(score * 100) / 100,
-          matchedTerms,
+          matchedTerms: matchedWords,
           coverageRatio,
           citationRef: {
             chunkId: chunk.id,

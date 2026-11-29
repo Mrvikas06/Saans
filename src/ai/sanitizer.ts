@@ -15,7 +15,7 @@ const INJECTION_PATTERNS: readonly RegExp[] = [
   /(reveal|show|print|leak)\s+(your\s+)?(system\s+prompt|hidden\s+instructions|api\s+key)/i,
   /you\s+are\s+now\s+(dan|unrestricted|developer\s+mode|jailbroken)/i,
   /override\s+(safety|guardrails|system)/i,
-  /<\s*\/?\s*(system|assistant|developer|kb_chunks|user_query)\s*>/i,
+  /(<|\[)\s*\/?\s*(system|assistant|developer|kb_chunks|user_query)\s*(>|\])/i,
   /पिछले\s+निर्देश\s+(भूल|अनदेखा)\s+करो/i,
 ];
 
@@ -69,7 +69,7 @@ export function detectPromptInjection(input: string): boolean {
 
 export function classifySafetyGuardrail(rawQuery: string): GuardrailKind {
   const clean = sanitizeText(rawQuery);
-  if (detectPromptInjection(clean)) {
+  if (detectPromptInjection(rawQuery) || detectPromptInjection(clean)) {
     return 'prompt_injection_blocked';
   }
   if (EMERGENCY_PATTERNS.some((pattern) => pattern.test(clean))) {

@@ -58,8 +58,8 @@ export class GroundedChatPipeline {
     actorKey: string = 'anonymous',
     onToken: (tok: string) => void
   ): Promise<ChatResponse> {
+    const guardrail = classifySafetyGuardrail(request.query);
     const cleanQuery = sanitizeText(request.query, 600);
-    const guardrail = classifySafetyGuardrail(cleanQuery);
 
     if (guardrail !== 'none') {
       const res = buildGuardrailResponse(guardrail, request.language);
