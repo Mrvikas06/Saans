@@ -1,4 +1,5 @@
 dist
+api/index.mjs
 coverage
 node_modules
 package-lock.json

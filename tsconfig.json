@@ -20,7 +20,6 @@
     "types": ["node", "vitest/globals"]
   },
   "include": [
-    "api",
     "src",
     "tests",
     "scripts",

@@ -1,5 +1,5 @@
 import { getRequestListener } from '@hono/node-server';
-import { createApp } from '../src/api/app';
+import { createApp } from './app';
 
 const app = createApp();
 

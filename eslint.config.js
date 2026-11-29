@@ -8,6 +8,7 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      'api/index.mjs',
       'coverage/**',
       'node_modules/**',
       'playwright-report/**',
