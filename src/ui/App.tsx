@@ -320,6 +320,22 @@ export function App() {
     }
 
     if (!aqi || !plan || !profile) {
+      // If the user navigates to the Ask tab, let them chat even without live AQI.
+      if (activeTab === 'ask' && profile) {
+        return (
+          <Suspense fallback={<TodaySkeleton />}>
+            <ChatView
+              dict={dict}
+              language={prefs.language}
+              profile={profile}
+              aqi={null}
+              isOffline={isOffline}
+              initialPrompt={pendingChatPrompt}
+              onConsumedInitialPrompt={() => setPendingChatPrompt('')}
+            />
+          </Suspense>
+        );
+      }
       return fetchError ? (
         <div role="status" className="saans-card p-6 text-center">
           <p className="text-base font-medium">{fetchError}</p>

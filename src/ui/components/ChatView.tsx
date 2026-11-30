@@ -27,7 +27,7 @@ interface ChatViewProps {
   dict: TranslationDict;
   language: Language;
   profile: HouseholdProfile;
-  aqi: AqiSnapshot;
+  aqi: AqiSnapshot | null;
   isOffline: boolean;
   initialPrompt?: string;
   onConsumedInitialPrompt?: () => void;
@@ -181,8 +181,8 @@ export function ChatView({
   }
 
   const quotedChunk = activeCitation ? getKbChunkById(activeCitation.chunkId) : undefined;
-  const bandMeta = getAqiBandMeta(aqi.category);
-  const bandLabel = language === 'hi' ? bandMeta.labelHi : bandMeta.labelEn;
+  const bandMeta = aqi ? getAqiBandMeta(aqi.category) : null;
+  const bandLabel = bandMeta ? (language === 'hi' ? bandMeta.labelHi : bandMeta.labelEn) : '';
 
   return (
     <div className="space-y-6">
@@ -354,19 +354,21 @@ export function ChatView({
         {/* Right Desktop Sidebar: Quick Prompts & Grounding Context */}
         <aside className="space-y-4 lg:col-span-4">
           <section className="saans-card p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[var(--saans-text-muted)]">
-                {aqi.location.cityName}
-                {aqi.location.wardName ? ` · ${aqi.location.wardName}` : ''}
-              </span>
-              <span
-                data-aqi-band={aqi.category}
-                className="aqi-band-badge inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums"
-              >
-                <AqiCategoryIcon category={aqi.category} size={14} />
-                AQI {aqi.aqi} · {bandLabel}
-              </span>
-            </div>
+            {aqi && (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[var(--saans-text-muted)]">
+                  {aqi.location.cityName}
+                  {aqi.location.wardName ? ` · ${aqi.location.wardName}` : ''}
+                </span>
+                <span
+                  data-aqi-band={aqi.category}
+                  className="aqi-band-badge inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums"
+                >
+                  <AqiCategoryIcon category={aqi.category} size={14} />
+                  AQI {aqi.aqi} · {bandLabel}
+                </span>
+              </div>
+            )}
 
             <div className="mt-4 flex flex-col gap-2" role="group" aria-label={dict.chat.heading}>
               {dict.chat.quickPrompts.map((prompt) => (
